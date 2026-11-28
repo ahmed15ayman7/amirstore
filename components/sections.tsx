@@ -102,7 +102,7 @@ export function Hero() {
             <span className="line"><span>كوينز eFootball</span></span>
             <span className="line"><span className="gold-text">وشحن لكل الألعاب</span></span>
           </h1>
-          <p className="lead">شحن كوينز eFootball (بيس) للأندرويد والآيفون: شرعي ومضمون، بالدخول على حسابك أو من غير دخول خالص (بفرق بسيط في السعر). بنشتغل في المجال من 2021، وعروض الكوينز بتنزل هنا وبس.</p>
+          <p className="lead">شحن كوينز eFootball (بيس) للأندرويد والآيفون: شرعي ومضمون، ومتاح أيضًا شحن بدون دخول على الحساب. بنشتغل في المجال من 2021، وعروض الكوينز بتنزل هنا وبس.</p>
           <div className="hero-cta">
             <a href="#prices" className="btn btn-gold">تصفح العروض 🟡</a>
             <a href={`https://wa.me/${WA}`} target="_blank" rel="noopener" className="btn btn-ghost">كلمنا واتساب</a>
