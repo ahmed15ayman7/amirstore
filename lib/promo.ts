@@ -9,7 +9,7 @@ type Promo = { code: string; percent: number; endsAt?: string };
 
 const CAMPAIGNS: Promo[] = [
   // أسبوع واحد بس: من 28 نوفمبر لحد آخر يوم 5 ديسمبر 2026 (توقيت مصر)
-  { code: "AMIRSTORE", percent: 10, endsAt: "2026-12-05T23:59:59+02:00" },
+  { code: "AMIRSTORE", percent: 6, endsAt: "2026-12-05T23:59:59+02:00" },
 ];
 
 function allPromos(): Promo[] {

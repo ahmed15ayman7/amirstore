@@ -16,7 +16,7 @@ npm run dev             # http://localhost:3000
 ## Deploying to Vercel
 1. In the Vercel project: **Storage → Create Database → Neon (Postgres)** and connect it. This adds `DATABASE_URL` automatically.
 2. In **Settings → Environment Variables**, add `AUTH_SECRET` (a long random string), and optionally:
-   - Promo codes: built-in campaigns live in `lib/promo.ts` (currently `AMIRSTORE` 10% until 2026-12-05). You can add one more from env with `PROMO_CODE` + `PROMO_PERCENT` (+ optional `PROMO_ENDS_AT`). Customers type it in the cart; it stops working automatically after its end date. It applies to the **whole cart** (offers, base prices and bundles). The code itself never reaches the browser.
+   - Promo codes: built-in campaigns live in `lib/promo.ts` (currently `AMIRSTORE` 6% until 2026-12-05). You can add one more from env with `PROMO_CODE` + `PROMO_PERCENT` (+ optional `PROMO_ENDS_AT`). Customers type it in the cart; it stops working automatically after its end date. It applies to the **whole cart** (offers, base prices and bundles). The code itself never reaches the browser.
    - `OFFER_ENDS_AT` (e.g. `2026-12-01T23:59:00+02:00`): shows a countdown above the offers. Remove it when there is no end date.
 3. Redeploy. The `vercel-build` script runs `prisma db push` and then `seed.ts --sync`.
 
