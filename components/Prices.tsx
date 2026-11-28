@@ -26,9 +26,9 @@ function ProductCard({ it, i, compare, best, P }: { it: Product; i: number; comp
       <div className="prod" style={{ animationDelay: `${i * 0.06}s` }} {...tilt(14)}>
         <Coin label={it.unit || "🎮"} />
         <div className="amt" style={{ fontSize: 30 }}>{it.name}</div>
-        <div className="sub">السعر حسب الكمية</div>
+        <div className="sub">{it.s || "السعر حسب الكمية"}</div>
         <div className="price"><small>اسأل عن السعر</small></div>
-        <a className="add" style={{ display: "block" }} target="_blank" rel="noopener" href={`https://wa.me/${WA}?text=${encodeURIComponent("عايز أعرف سعر " + it.name)}`}>اسأل على واتساب</a>
+        <a className="add" style={{ display: "block" }} target="_blank" rel="noopener" href={`https://wa.me/${WA}?text=${encodeURIComponent("عايز أعرف سعر " + it.name + (P.key === "other" ? "" : " - " + P.game))}`}>اسأل على واتساب</a>
       </div>
     );
 
@@ -213,7 +213,7 @@ export function Prices() {
   const [kind, setKind] = useState<Kind>("offer");
   useEffect(() => setKind(kinds[0] ?? "offer"), [P?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const items = P ? P.items.filter((i) => i.ask || kinds.length < 2 || i.kind === kind) : [];
+  const items = P ? P.items.filter((i) => kinds.length < 2 || i.kind === kind) : [];
   // what each offer would cost at base prices (cheapest combo for the same coins) → honest "save X%"
   const baseBy = useMemo(() => {
     const base = P?.items.filter((i) => i.kind === "base") ?? [];
@@ -267,7 +267,10 @@ export function Prices() {
             )}
             {kind === "offer" && kinds.length > 1 && data.offerEndsAt && <Countdown to={data.offerEndsAt} />}
             {kind === "base" && data.promoPercent > 0 && (
-              <div className="promo-hint">🎟️ معاك كود خصم؟ اكتبه في السلة وخد <b>{data.promoPercent}%</b> خصم على الأسعار الأساسية وباقات اللاعبين</div>
+              <div className="promo-hint">
+                🎟️ معاك كود خصم؟ اكتبه في السلة وخد <b>{data.promoPercent}%</b> خصم على الأسعار الأساسية والباقات
+                {data.promoEndsAt && <> · ساري لحد <b>{new Date(data.promoEndsAt).toLocaleDateString("ar-EG", { day: "numeric", month: "long", timeZone: "Africa/Cairo" })}</b></>}
+              </div>
             )}
             <div className="products" id="products" key={P.key + kind}>
               {items.map((it, i) => (

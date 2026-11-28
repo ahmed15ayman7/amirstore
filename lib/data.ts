@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import type { PlatformMeta, StoreData } from "@/lib/types";
+import { promoPublic } from "@/lib/promo";
 
 const DEFAULT_META: PlatformMeta = {
   unit: "كوين", unitPl: "الكوينز", face: "A", game: "eFootball",
@@ -37,7 +38,8 @@ export async function getStoreData(): Promise<StoreData> {
     })),
     services: services.map((s) => ({ e: s.emoji, t: s.title, d: s.desc, tab: s.tab })),
     faq: faqs.map((f) => [f.question, f.answer] as [string, string]),
-    promoPercent: process.env.PROMO_CODE ? Number(process.env.PROMO_PERCENT || 10) || 0 : 0,
+    promoPercent: promoPublic().percent,
+    promoEndsAt: promoPublic().endsAt,
     // optional: OFFER_ENDS_AT="2026-12-01T23:59:00+02:00" shows a countdown on the offers
     offerEndsAt: process.env.OFFER_ENDS_AT && !isNaN(Date.parse(process.env.OFFER_ENDS_AT)) ? new Date(process.env.OFFER_ENDS_AT).toISOString() : null,
   };

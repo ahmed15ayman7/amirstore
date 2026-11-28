@@ -29,8 +29,10 @@ function priceEntries(platforms: Platform[]): Entry[] {
       lines.push("🔥 العروض الحالية:", ...offers.map((o) => `${fmt(o.c)} ${p.unit} ← ${fmt(o.p)}ج${o.s ? " (" + o.s + ")" : ""}`));
     if (base.length)
       lines.push(`💰 الأسعار الأساسية: من ${fmt(base[0].c)} ${p.unit} بـ ${fmt(base[0].p)}ج لحد ${fmt(base[base.length - 1].c)} ${p.unit} بـ ${fmt(base[base.length - 1].p)}ج`);
-    const bun = p.items.filter((i) => i.kind === "bundle");
+    const bun = p.items.filter((i) => i.kind === "bundle" && !i.ask);
+    const asks = p.items.filter((i) => i.kind === "bundle" && i.ask);
     if (bun.length) lines.push((p.bundleLabel || "⭐ الباقات") + ":", ...bun.map((b) => `${itemTitle(b, p.unit)} ← ${fmt(b.p)}ج`));
+    if (asks.length) lines.push("🎁 متوفر كمان: " + asks.map((x) => x.name).join(" و") + " (اسأل الأدمن على السعر)");
     return lines.join("\n");
   };
   const bundles = platforms.filter((p) => p.key === "android").flatMap((p) => p.items.filter((i) => i.kind === "bundle"));
@@ -48,7 +50,7 @@ function priceEntries(platforms: Platform[]): Entry[] {
     { k: ["ايفون", "iphone", "ios", "ابل", "اي فون"], a: block("ios", "أسعار شحن آيفون 🍎"), acts: goPrices("ios") },
     {
       w: 1.2,
-      k: ["ببجي", "pubg", "شدات", "شده", "شدة", "uc", "برايم", "prime"],
+      k: ["ببجي", "pubg", "شدات", "شده", "شدة", "uc", "برايم", "prime", "ازدهار", "الازدهار", "حزمه", "حزم"],
       a: P("pubg") ? block("pubg", "أسعار شحن ببجي موبايل 🔫") + "\n\n🆔 الأسعار الأساسية بالـ ID، والتخفيضات عن طريق الأكونت." : "بنشحن شدات ببجي 🔫 اسأل الأدمن على السعر الحالي.",
       acts: goPrices("pubg"),
     },
