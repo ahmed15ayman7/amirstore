@@ -6,7 +6,7 @@ import { directUrl } from "../lib/db-url";
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: directUrl() }) });
 
 /* ⚠️ بعد أي تعديل في الأسعار هنا زوّد CATALOG_VERSION علشان التعديل يتطبق على قاعدة البيانات في الـ deploy الجاي */
-const CATALOG_VERSION = "2026-11-28.6";
+const CATALOG_VERSION = "2026-11-28.7";
 
 type Kind = "offer" | "base" | "bundle";
 type It = { c?: number; p?: number; s?: string; hot?: 1; tag?: string; name?: string; unit?: string; ask?: 1; kind?: Kind };
@@ -42,7 +42,7 @@ const PLATFORMS: Record<string, { label: string; notes: string[]; items: It[]; m
     label: "🔫 ببجي موبايل",
     notes: ["الأسعار الأساسية شحن بالـ ID 🆔 من غير أي بيانات دخول", "التخفيضات شحن عن طريق الأكونت", "متوفر عروض الازدهار وأي حزمة داخل اللعبة"],
     meta: {
-      unit: "شدة", unitPl: "الشدات", face: "UC", game: "PUBG Mobile", banner: "/pubg-banner.webp", bundleLabel: "🌟 برايم والحزم",
+      unit: "شدة", unitPl: "الشدات", face: "UC", game: "PUBG Mobile", bundleLabel: "🌟 برايم والحزم",
       calc: { min: 300, max: 16200, step: 60, quick: [660, 1800, 3850, 8100, 16200] },
     },
     items: [
