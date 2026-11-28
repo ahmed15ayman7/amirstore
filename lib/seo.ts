@@ -81,7 +81,7 @@ export function buildJsonLd(data: StoreData) {
           areaServed: "EG",
           availableLanguage: ["Arabic"],
         },
-        sameAs: ["https://www.facebook.com/share/p/1BFrnnuxXy/"],
+        sameAs: ["https://whatsapp.com/channel/0029VarB54A2kNFgoS31ZI11", "https://t.me/amirovic7", "https://www.facebook.com/share/p/1BFrnnuxXy/"],
       },
       {
         "@type": "WebSite",

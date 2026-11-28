@@ -286,7 +286,8 @@ export function About() {
         <Reveal className="about-card">
           <span className="kicker" style={{ color: "var(--gold)", fontWeight: 900, letterSpacing: 4, fontSize: 13 }}>WHY AMIR STORE</span>
           <h2 className="display">إحنا هنا <span className="gold-text">عيلة</span> مش ستور</h2>
-          <p>من 2021 بنشحن لآلاف اللاعيبة بنفس الأمانة. عروض الكوينز بتنزل على قناتنا الرسمية وبس، وأي حد تاني بيستخدم اسمنا مش تبعنا.</p>
+          <p>من 2021 بنشحن لآلاف اللاعيبة بنفس الأمانة. عروض الكوينز بتنزل على قناتنا الرسمية على الواتساب أول بأول.</p>
+          <a className="btn btn-wa wa-channel" href="https://whatsapp.com/channel/0029VarB54A2kNFgoS31ZI11" target="_blank" rel="noopener">📢 تابع قناتنا على واتساب</a>
           <p>الاستور للشحن فقط، ومالناش علاقة ببيع أو شراء الحسابات.</p>
           <div className="links-row">
             <a className="btn btn-ghost" href="https://www.facebook.com/share/p/1BFrnnuxXy/?mibextid=wwXIfr" target="_blank" rel="noopener">📌 بوست الضمان</a>
