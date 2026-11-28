@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { SEO_DESC, SEO_KEYWORDS, SEO_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 import "./store-v2.css";
@@ -30,6 +31,9 @@ export const metadata: Metadata = {
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION || "nr3HGna-rQiRiZkbiCInnMtZqufhhN5d2-oSEs-IxFg" },
 };
 
+/* Google tag (Analytics) — container from analytics.google.com, account "Amir Store" */
+const GTAG_ID = process.env.NEXT_PUBLIC_GTAG_ID || "GTM-PC9CKKL9";
+
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#09090b" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -41,7 +45,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Lalezar&display=swap" rel="stylesheet" />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script src={`https://www.googletagmanager.com/gtm.js?id=${GTAG_ID}`} strategy="afterInteractive" />
+        <Script id="gtag-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date());`}
+        </Script>
+      </body>
     </html>
   );
 }
