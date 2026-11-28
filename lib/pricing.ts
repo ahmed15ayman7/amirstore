@@ -1,5 +1,6 @@
 /* Shared (client + server) pricing helpers so the cart and the stored order always agree */
-export const isPromoKind = (kind: string) => kind === "base" || kind === "bundle";
+/** promo codes apply to everything in the cart: offers, base prices and bundles */
+export const isPromoKind = (kind: string) => kind === "offer" || kind === "base" || kind === "bundle";
 
 export function promoDiscount(lines: { price: number; qty: number; kind: string }[], percent: number) {
   if (!percent) return 0;

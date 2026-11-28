@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Promo codes. They apply to base prices + bundles only, never to offers.
+ * Promo codes. They apply to the whole cart (offers, base prices and bundles).
  * - Built-in campaigns below (code, %, end date). The server rejects a code after its end date.
  * - Optional extra code from env: PROMO_CODE="AMIR10" PROMO_PERCENT="10" PROMO_ENDS_AT="2026-12-31T23:59:59+02:00"
  */
