@@ -15,7 +15,7 @@ function Coin({ label }: { label: string }) {
 }
 
 /* ---------------- product card ---------------- */
-function ProductCard({ it, i, compare, best }: { it: Product; i: number; compare?: number; best?: boolean }) {
+function ProductCard({ it, i, compare, best, P }: { it: Product; i: number; compare?: number; best?: boolean; P: Platform }) {
   const { addToCart } = useStore();
   const [done, setDone] = useState(false);
   const t = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -38,18 +38,18 @@ function ProductCard({ it, i, compare, best }: { it: Product; i: number; compare
     <div className={`prod${it.hot || best ? " hot" : ""}${it.kind === "bundle" ? " bundle" : ""}`} style={{ animationDelay: `${i * 0.06}s` }} {...tilt(14)}>
       {tag && <span className="tag">{tag}</span>}
       {save > 0 && <span className="save">وفّر {save}%</span>}
-      <Coin label={it.kind === "bundle" ? it.unit || "⭐" : "A"} />
+      <Coin label={it.kind === "bundle" ? it.unit || "⭐" : P.face} />
       {it.kind === "bundle" ? (
         <div className="amt" style={{ fontSize: 34 }}>{it.name}</div>
       ) : (
-        <div className="amt">{fmt(it.c)}<small>كوين</small></div>
+        <div className="amt">{fmt(it.c)}<small>{P.unit}</small></div>
       )}
       <div className="sub">{it.s || " "}</div>
       <div className="price">
         {save > 0 && <s className="was">{fmt(compare!)}</s>}
         {fmt(it.p)}<small>جنيه</small>
       </div>
-      {it.kind !== "bundle" && it.c >= 500 && <div className="p1k">≈ {fmt(per1000(it.c, it.p))}ج لكل 1000 كوين</div>}
+      {it.kind !== "bundle" && it.c >= 500 && <div className="p1k">≈ {fmt(per1000(it.c, it.p))}ج لكل 1000 {P.unit}</div>}
       <button
         className={`add${done ? " done" : ""}`}
         onClick={(e) => {
@@ -90,9 +90,11 @@ function Countdown({ to }: { to: string }) {
 
 /* ---------------- coin calculator ---------------- */
 type Pick = { it: Product; qty: number };
-const UNIT = 50;
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 function bestCombo(target: number, base: Product[], offers: Product[]) {
   if (!base.length) return null;
+  // smallest step every pack size divides into (50 for eFootball coins, 5 for PUBG UC)
+  const UNIT = [...base, ...offers].reduce((g, x) => gcd(g, x.c), 0) || 1;
   const maxC = Math.max(...base.map((b) => b.c));
   const N = Math.ceil((target + maxC) / UNIT);
   // unbounded knapsack: cheapest way to get EXACTLY u units from base tiers
@@ -136,10 +138,10 @@ function bestCombo(target: number, base: Product[], offers: Product[]) {
   return best;
 }
 
-const QUICK = [1000, 3000, 5000, 10000, 20000, 30000];
 function Calculator({ P }: { P: Platform }) {
   const { addMany } = useStore();
-  const [target, setTarget] = useState(5000);
+  const { min, max, step, quick } = P.calc;
+  const [target, setTarget] = useState(() => quick[Math.floor(quick.length / 2)] ?? min);
   const [useOffers, setUseOffers] = useState(true);
   const base = useMemo(() => P.items.filter((i) => i.kind === "base"), [P]);
   const singles = useMemo(() => P.items.filter((i) => i.kind === "offer" && !i.s), [P]);
@@ -147,29 +149,29 @@ function Calculator({ P }: { P: Platform }) {
   const plain = useMemo(() => bestCombo(target, base, []), [target, base]);
   if (!res || !plain) return null;
   const saved = plain.total - res.total;
-  const pct = ((target - 500) / (30000 - 500)) * 100;
+  const pct = ((target - min) / (max - min)) * 100;
 
   return (
     <Reveal className="calc">
       <div className="calc-head">
         <div>
           <span className="kicker" style={{ marginBottom: 4 }}>Smart Calculator</span>
-          <h3 className="display">حاسبة الكوينز <span className="gold-text">الذكية</span> 🧮</h3>
-          <p>قولنا محتاج كام كوين، وإحنا نطلعلك أرخص تشكيلة ممكنة من الأسعار {useOffers && singles.length ? "والعروض" : "الأساسية"}.</p>
+          <h3 className="display">حاسبة {P.unitPl} <span className="gold-text">الذكية</span> 🧮</h3>
+          <p>قولنا محتاج كام {P.unit}، وإحنا نطلعلك أرخص تشكيلة ممكنة من الأسعار {useOffers && singles.length ? "والعروض" : "الأساسية"}.</p>
         </div>
         <div className="calc-target">
           <small>محتاج</small>
           <b>{fmt(target)}</b>
-          <small>كوين</small>
+          <small>{P.unit}</small>
         </div>
       </div>
       <input
-        type="range" min={500} max={30000} step={500} value={target}
+        type="range" min={min} max={max} step={step} value={target}
         onChange={(e) => setTarget(+e.target.value)}
-        className="calc-range" style={{ "--p": pct + "%" } as React.CSSProperties} aria-label="عدد الكوينز"
+        className="calc-range" style={{ "--p": pct + "%" } as React.CSSProperties} aria-label={"عدد " + P.unitPl}
       />
       <div className="calc-quick">
-        {QUICK.map((q) => (
+        {quick.map((q) => (
           <button key={q} className={q === target ? "on" : ""} onClick={() => setTarget(q)}>{fmt(q)}</button>
         ))}
         {singles.length > 0 && (
@@ -184,14 +186,14 @@ function Calculator({ P }: { P: Platform }) {
           {res.picks.map((p) => (
             <div key={p.it.id} className={`pick${p.it.kind === "offer" ? " offer" : ""}`}>
               <span className="mini"></span>
-              <b>{fmt(p.it.c)}</b> كوين {p.qty > 1 && <em>×{p.qty}</em>}
+              <b>{fmt(p.it.c)}</b> {P.unit} {p.qty > 1 && <em>×{p.qty}</em>}
               {p.it.kind === "offer" && <i>عرض</i>}
               <span className="pp">{fmt(p.it.p * p.qty)}ج</span>
             </div>
           ))}
         </div>
         <div className="calc-sum">
-          <div><small>هتاخد</small><b>{fmt(res.coins)} كوين</b></div>
+          <div><small>هتاخد</small><b>{fmt(res.coins)} {P.unit}</b></div>
           <div><small>الإجمالي</small><b className="gold-text">{fmt(res.total)} ج</b></div>
           {saved > 0 && <div className="calc-saved">وفّرت {fmt(saved)}ج عن الأسعار الأساسية 🎉</div>}
           <button className="btn btn-gold" onClick={(e) => addMany(res.picks.map((p) => ({ id: p.it.id, qty: p.qty })), e.clientX, e.clientY)}>
@@ -236,7 +238,7 @@ export function Prices() {
         <Reveal className="sec-head">
           <span className="kicker">Price List</span>
           <h2 className="display">أسعار <span className="gold-text">الشحن</span></h2>
-          <p>أسعار شحن كوينز eFootball (بيس) للأندرويد والآيفون محدّثة يوميًا. اختار المنصة، ضيف العرض للسلة، والطلب هيوصلنا على الواتساب على طول.</p>
+          <p>أسعار شحن كوينز eFootball (بيس) للأندرويد والآيفون وشدات ببجي موبايل، محدّثة يوميًا. اختار المنصة، ضيف العرض للسلة، والطلب هيوصلنا على الواتساب على طول.</p>
         </Reveal>
         <Reveal className="tabs" id="tabs">
           {data.platforms.map((p) => (
@@ -245,6 +247,11 @@ export function Prices() {
         </Reveal>
         {P && (
           <>
+            {P.banner && (
+              <div className="pbanner" key={"b" + P.key}>
+                <img src={P.banner} alt={"شحن " + P.unitPl + " " + P.game} loading="lazy" decoding="async" />
+              </div>
+            )}
             <div className="panel-note" id="note">
               {P.notes.map((n) => <span key={n}>⚡ {n}</span>)}
             </div>
@@ -253,7 +260,7 @@ export function Prices() {
                 <span className="kpill"></span>
                 {kinds.map((k) => (
                   <button key={k} className={k === kind ? "on" : ""} onClick={() => setKind(k)}>
-                    {KIND_LABEL[k]} <em>{P.items.filter((i) => i.kind === k).length}</em>
+                    {k === "bundle" && P.bundleLabel ? P.bundleLabel : KIND_LABEL[k]} <em>{P.items.filter((i) => i.kind === k).length}</em>
                   </button>
                 ))}
               </div>
@@ -264,11 +271,11 @@ export function Prices() {
             )}
             <div className="products" id="products" key={P.key + kind}>
               {items.map((it, i) => (
-                <ProductCard key={it.id} it={it} i={i} best={it.id === bestId}
+                <ProductCard key={it.id} it={it} i={i} P={P} best={it.id === bestId}
                   compare={it.kind === "offer" ? baseBy.get(it.c) : undefined} />
               ))}
             </div>
-            {kinds.includes("base") && <Calculator P={P} />}
+            {kinds.includes("base") && <Calculator key={P.key} P={P} />}
           </>
         )}
       </div>

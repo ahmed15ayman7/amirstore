@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { WA, fmt, useStore } from "./store";
-import { isPromoKind, promoDiscount } from "@/lib/pricing";
+import { isPromoKind, itemTitle, promoDiscount } from "@/lib/pricing";
 
 const PAY = ["طريقة الدفع: فودافون كاش", "طريقة الدفع: إنستاباي", "طريقة الدفع: اتصالات / أورانج كاش"];
 const newOrderId = () => "AS-" + Date.now().toString(36).slice(-5).toUpperCase();
@@ -15,8 +15,8 @@ function useCartLines() {
       .filter((id) => cart[id] > 0 && getItem(id))
       .map((id) => {
         const it = getItem(id)!;
-        const title = it.kind === "bundle" ? `${it.name} + ${fmt(it.c)} كوين` : `${fmt(it.c)} كوين`;
-        const offer = it.kind === "offer" ? (it.s ? "عرض - " + it.s : "عرض") : it.kind === "bundle" ? "باقة لاعب" : "سعر أساسي";
+        const title = itemTitle(it, it.cu);
+        const offer = it.kind === "offer" ? (it.s ? "عرض - " + it.s : "عرض") : it.kind === "bundle" ? (it.c ? "باقة لاعب" : "اشتراك") : "سعر أساسي";
         return { id, coins: it.c, qty: cart[id], price: it.p, platform: it.label.replace(/^[^ ]+ /, ""), offer, kind: it.kind, title, label: it.label };
       });
     const subtotal = lines.reduce((a, i) => a + i.price * i.qty, 0);

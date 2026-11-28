@@ -22,6 +22,7 @@ model Platform {
   key      String    @id
   label    String
   notes    String    // JSON array of strings
+  meta     String    @default("{}") // JSON: unit, face, banner, bundleLabel, calc
   sort     Int       @default(0)
   products Product[]
 }

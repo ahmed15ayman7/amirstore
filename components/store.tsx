@@ -15,7 +15,7 @@ type Ctx = {
   setQty: (id: string, delta: number) => void;
   addToCart: (id: string, x: number, y: number) => void;
   clearCart: () => void;
-  getItem: (id: string) => (Product & { label: string }) | null;
+  getItem: (id: string) => (Product & { label: string; cu: string }) | null;
   cartOpen: boolean;
   openCart: (v: boolean) => void;
   auth: { open: boolean; mode: AuthMode; hint?: string; n: number };
@@ -81,8 +81,8 @@ export function StoreProvider({ data, initialUser, children }: { data: StoreData
   const tt = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const byId = useMemo(() => {
-    const m = new Map<string, Product & { label: string }>();
-    data.platforms.forEach((p: Platform) => p.items.forEach((it) => !it.ask && m.set(it.id, { ...it, label: p.label })));
+    const m = new Map<string, Product & { label: string; cu: string }>();
+    data.platforms.forEach((p: Platform) => p.items.forEach((it) => !it.ask && m.set(it.id, { ...it, label: p.label, cu: p.unit })));
     return m;
   }, [data]);
   const getItem = useCallback((id: string) => byId.get(id) ?? null, [byId]);
@@ -115,7 +115,7 @@ export function StoreProvider({ data, initialUser, children }: { data: StoreData
       setBadgePop((n) => n + 1);
       coinBurst(x, y);
       const it = byId.get(id);
-      if (it) toast(it.kind === "bundle" ? `باقة ${it.name} اتضافت للسلة` : `${fmt(it.c)} كوين اتضافوا للسلة`);
+      if (it) toast(it.kind === "bundle" ? `${it.name} اتضاف للسلة` : `${fmt(it.c)} ${it.cu} اتضافوا للسلة`);
     },
     [byId, toast, updateCart]
   );

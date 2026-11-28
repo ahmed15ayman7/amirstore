@@ -9,3 +9,10 @@ export function promoDiscount(lines: { price: number; qty: number; kind: string 
 
 /** price per 1000 coins */
 export const per1000 = (coins: number, price: number) => (coins ? Math.round((price / coins) * 1000) : 0);
+
+const num = (n: number) => n.toLocaleString("en-US");
+/** "500 كوين" · "سواريز + 50 كوين" · "برايم" */
+export function itemTitle(it: { kind: string; name?: string; c: number }, unit = "كوين") {
+  if (it.kind === "bundle" && it.name) return it.c ? `${it.name} + ${num(it.c)} ${unit}` : it.name;
+  return `${num(it.c)} ${unit}`;
+}

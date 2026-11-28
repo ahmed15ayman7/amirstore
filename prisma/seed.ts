@@ -6,7 +6,7 @@ import { directUrl } from "../lib/db-url";
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: directUrl() }) });
 
 /* ⚠️ بعد أي تعديل في الأسعار هنا زوّد CATALOG_VERSION علشان التعديل يتطبق على قاعدة البيانات في الـ deploy الجاي */
-const CATALOG_VERSION = "2026-11-19.2";
+const CATALOG_VERSION = "2026-11-28.1";
 
 type Kind = "offer" | "base" | "bundle";
 type It = { c?: number; p?: number; s?: string; hot?: 1; tag?: string; name?: string; unit?: string; ask?: 1; kind?: Kind };
@@ -14,7 +14,7 @@ const SITE_NOTES = ["آيفون وأندرويد", "سيرفر اللعبة لا
 const base = (rows: [number, number][]): It[] => rows.map(([c, p]) => ({ c, p, kind: "base" }));
 const offer = (it: It): It => ({ ...it, kind: "offer" });
 
-const PLATFORMS: Record<string, { label: string; notes: string[]; items: It[] }> = {
+const PLATFORMS: Record<string, { label: string; notes: string[]; items: It[]; meta?: Record<string, unknown> }> = {
   android: { label: "🤖 أندرويد", notes: ["شحن شرعي ومضمون", "متاح شحن بدون محاولات دخول على الحساب", "ضمان بالإيصال"], items: [
     // العروض الحالية (خصم)
     offer({ c: 500, p: 180 }), offer({ c: 1500, p: 480 }), offer({ c: 4500, p: 1350 }),
@@ -38,8 +38,26 @@ const PLATFORMS: Record<string, { label: string; notes: string[]; items: It[] }>
     offer({ c: 190, p: 85 }), offer({ c: 7000, p: 2350 }), offer({ c: 7190, p: 2430, s: "العرضين مع بعض", hot: 1, tag: "الأوفر" })] },
   steam: { label: "💙 ستيم", notes: ["لمنصة Steam", "الشحن بدون محاولات دخول على الحساب"], items: [
     offer({ c: 190, p: 85 }), offer({ c: 500, p: 175 }), offer({ c: 1500, p: 520 }), offer({ c: 4500, p: 1450, hot: 1, tag: "الأكثر طلباً" })] },
+  pubg: {
+    label: "🔫 ببجي موبايل",
+    notes: ["الأسعار الأساسية شحن بالـ ID 🆔 من غير أي بيانات دخول", "التخفيضات شحن عن طريق الأكونت", "شحن سريع ومضمون"],
+    meta: {
+      unit: "شدة", unitPl: "الشدات", face: "UC", game: "PUBG Mobile", banner: "/pubg-banner.webp", bundleLabel: "🌟 اشتراكات برايم",
+      calc: { min: 300, max: 16200, step: 60, quick: [660, 1800, 3850, 8100, 16200] },
+    },
+    items: [
+      // تخفيضات شحن ببجي أكونت
+      offer({ c: 325, p: 260 }), offer({ c: 660, p: 480 }), offer({ c: 1800, p: 1300, hot: 1 }),
+      offer({ c: 3850, p: 2200, hot: 1 }), offer({ c: 8100, p: 4300, hot: 1, tag: "الأوفر" }),
+      // الأسعار الأساسية (شحن بالـ ID)
+      ...base([[120, 130], [325, 300], [660, 550], [1015, 880], [1800, 1380], [2010, 1630], [3850, 2600], [4000, 2750], [8100, 5200]]),
+      // برايم
+      { name: "برايم", c: 0, p: 75, s: "اشتراك برايم العادي", kind: "bundle", unit: "🛍️" },
+      { name: "برايم بلس", c: 0, p: 550, s: "اشتراك برايم بلس", kind: "bundle", unit: "🌟" },
+    ],
+  },
   other: { label: "🎮 ألعاب تانية", notes: ["الأسعار بتتغير، اسألنا على السعر الحالي"], items: [
-    { name: "شدات ببجي", unit: "UC", ask: 1 }, { name: "جواهر فري فاير", unit: "💎", ask: 1 }, { name: "أي لعبة تانية", unit: "🎮", ask: 1 }] },
+    { name: "جواهر فري فاير", unit: "💎", ask: 1 }, { name: "أي لعبة تانية", unit: "🎮", ask: 1 }] },
 };
 const SERVICES = [
   { e: "🤖", t: "كوينز eFootball أندرويد", d: "عروض الكوينز لأجهزة الأندرويد بأقل سعر.", tab: "android" },
@@ -47,12 +65,13 @@ const SERVICES = [
   { e: "🇯🇵", t: "عروض موقع My Konami - اليابان", d: "عرض 7000 و190 كوين لسيرفر اليابان.", tab: "jp" },
   { e: "🌍", t: "عروض موقع My Konami - مصر وباقي الدول", d: "عروض الموقع لسيرفر مصر وباقي الدول.", tab: "world" },
   { e: "💙", t: "كوينز ستيم", d: "شحن كوينز eFootball على منصة Steam.", tab: "steam" },
-  { e: "🔫", t: "شدات ببجي", d: "شحن UC لببجي موبايل بسرعة وأمان.", tab: "other" },
+  { e: "🔫", t: "شدات ببجي موبايل", d: "شحن UC بالـ ID من 120 لحد 8100 شدة، وتخفيضات على الأكونت وبرايم.", tab: "pubg" },
   { e: "🎮", t: "شحن باقي الألعاب", d: "أي لعبة تانية؟ كلمنا وهنشحنهالك.", tab: "other" },
 ];
 const FAQ = [
   ["إيه الفرق بين العروض والأسعار الأساسية؟", "العروض هي خصومات بتنزل لفترة على باقات معينة وبتكون أرخص بكتير. الأسعار الأساسية متاحة طول الوقت وبكميات لحد 30,000 كوين، ولو معاك كود خصم بيتطبق عليها."],
-  ["هل الشحن محتاج أدخل على حسابي؟", "لأ. متاح شحن من غير أي تسجيل دخول أو محاولات دخول على حسابك."],
+  ["شحن شدات ببجي بيتم إزاي؟", "الأسعار الأساسية بتتشحن بالـ ID بتاعك بس من غير أي بيانات دخول. التخفيضات (325 لحد 8100 شدة) أرخص بكتير وبتتشحن عن طريق الأكونت. وكمان متاح اشتراك برايم وبرايم بلس."],
+  ["هل الشحن محتاج أدخل على حسابي؟", "في eFootball لأ، متاح شحن من غير أي تسجيل دخول أو محاولات دخول على حسابك. وفي ببجي الأسعار الأساسية بالـ ID بس، والتخفيضات بس هي اللي بالأكونت."],
   ["إيه الفرق بين عروض اللعبة وعروض الموقع؟", "عروض موقع My Konami بتديك كوينز مجانية أكتر من اللي جوه اللعبة. لازم سيرفر اللعبة يكون نفس سيرفر الموقع، وسنك يكون فوق 21 سنة."],
   ["بتبيعوا أو بتشتروا حسابات؟", "لأ، الاستور للشحن فقط ومالناش أي علاقة بالحسابات."],
   ["إزاي أتأكد إني بتعامل مع Amir Store الحقيقي؟", "التيليجرام الوحيد هو t.me/amirovic7، والواتساب الرسمي هو ‎+201030802437 و wa.me/amirovic7. وتقدر تشوف بوست الضمان على فيسبوك."],
@@ -74,7 +93,7 @@ async function main() {
   for (const [key, v] of Object.entries(PLATFORMS)) {
     await prisma.platform.create({
       data: {
-        key, label: v.label, notes: JSON.stringify(v.notes), sort: ps++,
+        key, label: v.label, notes: JSON.stringify(v.notes), meta: JSON.stringify(v.meta ?? {}), sort: ps++,
         products: { create: v.items.map((it, i) => ({
           id: `${key}-${it.kind ?? "base"}-${it.c ?? i}-${i}`, coins: it.c ?? null, price: it.p ?? null, sub: it.s ?? null,
           hot: !!it.hot, tag: it.tag ?? null, name: it.name ?? null, unit: it.unit ?? null, ask: !!it.ask,

@@ -1,5 +1,6 @@
 import type { StoreData } from "./types";
 import { WA_NUMBER } from "./contact";
+import { itemTitle } from "./pricing";
 
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -9,7 +10,7 @@ export const SITE_URL = (
 export const SITE_NAME = "Amir Store";
 export const SEO_TITLE = "Amir Store | شحن كوينز eFootball بيس 2027 بأرخص سعر في مصر";
 export const SEO_DESC =
-  "شحن كوينز eFootball (بيس) أندرويد وآيفون بأقل سعر في مصر، شرعي ومضمون ومن غير ما ندخل على حسابك. عروض يومية، دفع فودافون كاش وإنستاباي، وشحن لكل الألعاب. Amir Store من 2021.";
+  "شحن كوينز eFootball (بيس) أندرويد وآيفون وشدات ببجي موبايل بالـ ID بأقل سعر في مصر، شرعي ومضمون. عروض يومية، دفع فودافون كاش وإنستاباي، وشحن لكل الألعاب. Amir Store من 2021.";
 export const SEO_KEYWORDS = [
   "شحن كوينز",
   "شحن كوينز eFootball",
@@ -22,6 +23,11 @@ export const SEO_KEYWORDS = [
   "شحن كوينز بيس اندرويد",
   "شحن كوينز فودافون كاش",
   "ارخص شحن كوينز في مصر",
+  "شحن شدات ببجي",
+  "شحن شدات ببجي بالايدي",
+  "اسعار شدات ببجي",
+  "شحن uc ببجي موبايل",
+  "برايم بلس ببجي",
   "شحن العاب مصر",
   "eFootball coins Egypt",
   "Amir Store",
@@ -36,9 +42,8 @@ export function buildJsonLd(data: StoreData) {
     pl.items
       .filter((it) => !it.ask && it.p > 0)
       .map((it) => {
-        const coins = it.c.toLocaleString("en-US");
-        const what = it.kind === "bundle" && it.name ? `${it.name} + ${coins} كوين` : `${coins} كوين eFootball`;
-        const kind = it.kind === "offer" ? "عرض" : it.kind === "bundle" ? "باقة لاعب" : "السعر الأساسي";
+        const what = `${itemTitle(it, pl.unit)} ${pl.game}`;
+        const kind = it.kind === "offer" ? "عرض" : it.kind === "bundle" ? (it.c ? "باقة لاعب" : "اشتراك") : "السعر الأساسي";
         return {
           "@type": "Offer",
           price: it.p,
@@ -100,7 +105,7 @@ export function buildJsonLd(data: StoreData) {
         paymentAccepted: "Vodafone Cash, InstaPay, Etisalat Cash, Orange Cash",
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: "أسعار شحن كوينز eFootball",
+          name: "أسعار شحن كوينز eFootball وشدات ببجي",
           itemListElement: offers,
         },
       },

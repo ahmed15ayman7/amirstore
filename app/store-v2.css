@@ -131,3 +131,14 @@
 
 /* the tilted marquee is wider than the viewport: clip it so anchor jumps never shift the page sideways */
 .marquee-wrap{position:relative;z-index:3;overflow:hidden;padding:24px 0;margin:-24px 0}
+
+/* platform banner (e.g. PUBG) */
+.pbanner{position:relative;border-radius:22px;overflow:hidden;margin:0 auto 18px;max-width:1100px;border:1px solid rgba(255,194,26,.35);
+  box-shadow:0 24px 60px -24px rgba(0,0,0,.9),0 0 40px -18px var(--gold-glow);animation:pbIn .7s cubic-bezier(.2,.8,.2,1) both}
+.pbanner img{display:block;width:100%;aspect-ratio:1284/399;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.pbanner:hover img{transform:scale(1.04)}
+.pbanner::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.28) 45%,transparent 60%);
+  transform:translateX(-120%);animation:pbShine 3.6s ease-in-out 1s infinite}
+@keyframes pbIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pbShine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@media (max-width:700px){.pbanner{border-radius:16px;margin-bottom:14px}}
