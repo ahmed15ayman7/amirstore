@@ -30,6 +30,8 @@ type Ctx = {
   addMany: (lines: { id: string; qty: number }[], x: number, y: number) => void;
   promo: { code: string; percent: number } | null;
   setPromo: (p: { code: string; percent: number } | null) => void;
+  usePoints: boolean;
+  setUsePoints: (v: boolean) => void;
 };
 
 const StoreCtx = createContext<Ctx | null>(null);
@@ -77,6 +79,7 @@ export function StoreProvider({ data, initialUser, children }: { data: StoreData
   const [toastState, setToast] = useState({ text: "اتضاف للسلة", on: false });
   const [badgePop, setBadgePop] = useState(0);
   const [promo, setPromo] = useState<{ code: string; percent: number } | null>(null);
+  const [usePoints, setUsePoints] = useState(false);
   const pendingCheckout = useRef(false);
   const tt = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -168,6 +171,8 @@ export function StoreProvider({ data, initialUser, children }: { data: StoreData
     addMany,
     promo,
     setPromo,
+    usePoints,
+    setUsePoints,
   };
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }

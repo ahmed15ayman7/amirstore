@@ -32,8 +32,8 @@ export async function getUser() {
   return prisma.user.findUnique({ where: { id } });
 }
 
-export const publicUser = (u: { name: string; phone: string; email: string | null; platform: string | null }) => ({
-  name: u.name, phone: u.phone, email: u.email, platform: u.platform,
+export const publicUser = (u: { name: string; phone: string; email: string | null; platform: string | null; points?: number }) => ({
+  name: u.name, phone: u.phone, email: u.email, platform: u.platform, points: u.points ?? 0,
 });
 
 export const normPhone = (p: string) =>

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { WA, fmt, useStore } from "./store";
 import { isPromoKind, itemTitle, promoDiscount } from "@/lib/pricing";
+import { MIN_REDEEM, POINT_VALUE, pointsEarned, pointsToUse } from "@/lib/points";
 
 const PAY = ["طريقة الدفع: فودافون كاش", "طريقة الدفع: إنستاباي", "طريقة الدفع: اتصالات / أورانج كاش"];
 const newOrderId = () => "AS-" + Date.now().toString(36).slice(-5).toUpperCase();
@@ -9,7 +10,7 @@ const newOrderId = () => "AS-" + Date.now().toString(36).slice(-5).toUpperCase()
 type Line = { id: string; coins: number; qty: number; price: number; platform: string; offer: string; kind: string; title: string; label: string };
 
 function useCartLines() {
-  const { cart, getItem, promo } = useStore();
+  const { cart, getItem, promo, user, usePoints } = useStore();
   return useMemo(() => {
     const lines: Line[] = Object.keys(cart)
       .filter((id) => cart[id] > 0 && getItem(id))
@@ -22,8 +23,11 @@ function useCartLines() {
     const subtotal = lines.reduce((a, i) => a + i.price * i.qty, 0);
     const discount = promoDiscount(lines, promo?.percent ?? 0);
     const count = lines.reduce((a, i) => a + i.qty, 0);
-    return { lines, subtotal, discount, total: subtotal - discount, count };
-  }, [cart, getItem, promo]);
+    const payable = subtotal - discount;
+    const used = user && usePoints ? pointsToUse(user.points, payable) : 0;
+    const total = payable - used * POINT_VALUE;
+    return { lines, subtotal, discount, used, total, earned: pointsEarned(total), count };
+  }, [cart, getItem, promo, user, usePoints]);
 }
 
 function PromoBox() {
@@ -63,9 +67,29 @@ function PromoBox() {
   );
 }
 
+function PointsBox({ earned }: { earned: number }) {
+  const { user, usePoints, setUsePoints } = useStore();
+  const bal = user?.points ?? 0;
+  return (
+    <div className="pts">
+      {user && bal > 0 && (
+        bal >= MIN_REDEEM ? (
+          <label className="pts-use">
+            <input type="checkbox" checked={usePoints} onChange={(e) => setUsePoints(e.target.checked)} />
+            <span></span> استخدم نقاطك: <b>{fmt(bal)}</b> نقطة (= {fmt(bal * POINT_VALUE)}ج)
+          </label>
+        ) : (
+          <div className="pts-line">🎁 معاك <b>{fmt(bal)}</b> نقطة · تقدر تستخدمها من {MIN_REDEEM} نقطة</div>
+        )
+      )}
+      {earned > 0 && <div className="pts-line earn">🎁 {user ? "هتكسب" : "سجّل واكسب"} <b>{fmt(earned)}</b> نقطة مع الطلب ده</div>}
+    </div>
+  );
+}
+
 export default function CartDrawer() {
-  const { cart, setQty, clearCart, cartOpen, openCart, user, openAuth, pendingCheckout, toast, promo } = useStore();
-  const { lines, subtotal, discount, total } = useCartLines();
+  const { cart, setQty, clearCart, cartOpen, openCart, user, setUser, openAuth, pendingCheckout, toast, promo, setUsePoints } = useStore();
+  const { lines, subtotal, discount, used, total, earned } = useCartLines();
   const [note, setNote] = useState("");
   const [pay, setPay] = useState(PAY[0]);
   const [orderId, setOrderId] = useState<string | null>(null);
@@ -86,8 +110,10 @@ export default function CartDrawer() {
     const msg =
       `طلب جديد من موقع Amir Store 🟡\nرقم الطلب: #${orderId}\n\nالعميل: ${user.name}\nالموبايل: ${user.phone}\n\n` +
       lines.map((i) => `• ${i.title} (${i.platform} - ${i.offer}) × ${i.qty} = ${fmt(i.price * i.qty)}ج`).join("\n") +
-      (discount ? `\n\nالمجموع: ${fmt(subtotal)}ج\nكود الخصم ${promo!.code} (-${promo!.percent}%): -${fmt(discount)}ج` : "") +
-      `\n\nالإجمالي: ${fmt(total)} جنيه\n${pay}${note.trim() ? "\nملاحظات: " + note.trim() : ""}`;
+      (discount || used ? `\n\nالمجموع: ${fmt(subtotal)}ج` : "") +
+      (discount ? `\nكود الخصم ${promo!.code} (-${promo!.percent}%): -${fmt(discount)}ج` : "") +
+      (used ? `\nخصم النقاط (${fmt(used)} نقطة): -${fmt(used * POINT_VALUE)}ج` : "") +
+      `\n\nالإجمالي: ${fmt(total)} جنيه${earned ? `\nنقاط مكتسبة: +${fmt(earned)}` : ""}\n${pay}${note.trim() ? "\nملاحظات: " + note.trim() : ""}`;
     href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
   }
 
@@ -109,11 +135,20 @@ export default function CartDrawer() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       keepalive: true,
-      body: JSON.stringify({ id: orderId, cart, pay, note: note.trim(), promo: promo?.code }),
-    }).catch(() => {});
+      body: JSON.stringify({ id: orderId, cart, pay, note: note.trim(), promo: promo?.code, usePoints: used > 0 }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok && typeof d.points === "number" && user) {
+          setUser({ ...user, points: d.points });
+          if (d.earned) toast(`🎁 كسبت ${fmt(d.earned)} نقطة · رصيدك ${fmt(d.points)} نقطة`);
+        }
+      })
+      .catch(() => {});
     const sent = orderId;
     setTimeout(() => {
       clearCart();
+      setUsePoints(false);
       setOrderId(null);
       setNote("");
       openCart(false);
@@ -172,14 +207,16 @@ export default function CartDrawer() {
             )}
           </div>
           <PromoBox />
+          <PointsBox earned={earned} />
           <input id="cNote" placeholder="ملاحظات (اختياري): السيرفر، نوع الجهاز..." value={note} onChange={(e) => setNote(e.target.value)} />
           <select id="cPay" value={pay} onChange={(e) => setPay(e.target.value)}>
             {PAY.map((p) => <option key={p}>{p}</option>)}
           </select>
-          {discount > 0 && (
+          {(discount > 0 || used > 0) && (
             <div className="subrows">
               <div><span>المجموع</span><span>{fmt(subtotal)} ج</span></div>
-              <div className="disc"><span>خصم الكود</span><span>-{fmt(discount)} ج</span></div>
+              {discount > 0 && <div className="disc"><span>خصم الكود</span><span>-{fmt(discount)} ج</span></div>}
+              {used > 0 && <div className="disc"><span>خصم النقاط</span><span>-{fmt(used * POINT_VALUE)} ج</span></div>}
             </div>
           )}
           <div className="total"><span>الإجمالي</span><span id="total">{fmt(total)} ج</span></div>

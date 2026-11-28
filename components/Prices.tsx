@@ -209,9 +209,9 @@ function Calculator({ P }: { P: Platform }) {
 export function Prices() {
   const { data, tab, setTab } = useStore();
   const P = data.platforms.find((p) => p.key === tab) ?? data.platforms[0];
-  const kinds = useMemo(() => (P ? (["offer", "base", "bundle"] as Kind[]).filter((k) => P.items.some((i) => !i.ask && i.kind === k)) : []), [P]);
-  const [kind, setKind] = useState<Kind>("offer");
-  useEffect(() => setKind(kinds[0] ?? "offer"), [P?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const kinds = useMemo(() => (P ? (["base", "offer", "bundle"] as Kind[]).filter((k) => P.items.some((i) => !i.ask && i.kind === k)) : []), [P]);
+  const [kind, setKind] = useState<Kind>("base");
+  useEffect(() => setKind(kinds[0] ?? "base"), [P?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const items = P ? P.items.filter((i) => kinds.length < 2 || i.kind === kind) : [];
   // what each offer would cost at base prices (cheapest combo for the same coins) → honest "save X%"

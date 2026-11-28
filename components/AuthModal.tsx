@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { coinBurst, fmt, useStore } from "./store";
 import type { Order } from "@/lib/types";
 import { itemTitle } from "@/lib/pricing";
+import { MIN_REDEEM, POINTS_PER_1000, POINT_VALUE } from "@/lib/points";
 
 const DEFAULT_HINT = "سجّل مرة واحدة وكل طلباتك هتتحفظ في حسابك";
 const EMPTY = { fName: "", fPhone: "", fPlat: "أندرويد", fEmail: "", fPass: "" };
@@ -160,6 +161,17 @@ export default function AuthModal() {
                 <div key={a}><span>{a}</span><span>{b}</span></div>
               ))}
             </div>
+            <div className="pts-card">
+              <div>
+                <small>نقاط Bonus 🎁</small>
+                <b>{fmt(user!.points)} <em>نقطة</em></b>
+              </div>
+              <p>
+                بتكسب <b>{POINTS_PER_1000}</b> نقطة مع كل 1,000ج · النقطة = {POINT_VALUE}ج
+                <br />
+                {user!.points >= MIN_REDEEM ? "تقدر تستخدمها كخصم في السلة 🛒" : `تقدر تستخدمها لما توصل ${MIN_REDEEM} نقطة`}
+              </p>
+            </div>
             <b style={{ display: "block", marginBottom: 8 }}>طلباتي</b>
             <div className="orders" id="ordersList">
               {orders === null ? (
@@ -172,6 +184,8 @@ export default function AuthModal() {
                     {o.items.map((i) => { const it = getItem(i.id); return (it ? itemTitle(it, it.cu) : fmt(i.coins) + " كوين") + " ×" + i.qty; }).join(" + ")}
                     <br />
                     الإجمالي: <b>{fmt(o.total)} ج</b> · {o.status}
+                    {!!o.pointsEarned && <span className="ok-promo"> · +{fmt(o.pointsEarned)} نقطة</span>}
+                    {!!o.pointsUsed && <span style={{ color: "var(--muted)" }}> · استخدمت {fmt(o.pointsUsed)} نقطة</span>}
                   </div>
                 ))
               ) : (

@@ -14,6 +14,7 @@ model User {
   email     String?
   platform  String?
   password  String
+  points    Int      @default(0) // bonus points balance
   createdAt DateTime @default(now())
   orders    Order[]
 }
@@ -67,6 +68,8 @@ model Order {
   total     Int
   discount  Int         @default(0)
   promo     String?
+  pointsUsed   Int    @default(0)
+  pointsEarned Int    @default(0)
   pay       String
   note      String?
   status    String      @default("اتبعت على واتساب")
