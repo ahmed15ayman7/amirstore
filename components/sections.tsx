@@ -276,7 +276,7 @@ export function Partners() {
 const CHECKS: [string, string, boolean?][] = [
   ["يوزر التيليجرام الوحيد", "t.me/amirovic7"],
   ["أرقام الواتساب الرسمية", "+20 103 080 2437 · wa.me/amirovic7", true],
-  ["رقم أمير الشخصي للشكاوي فقط", "+20 111 882 2681", true],
+  ["الدعم والمساعدة", "wa.me/+201030802437", true],
   ["شحن بدخول أو من غير دخول", "إنت اللي تختار، وحسابك أمانة معانا"],
 ];
 export function About() {
