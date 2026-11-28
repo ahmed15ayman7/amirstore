@@ -128,7 +128,7 @@ export function Loader() {
             </span>
           ))}
         </div>
-        <div className="ld-sub">eFootball™ COINS · SINCE 2021</div>
+        <div className="ld-sub">eFootball™ COINS · PUBG UC</div>
         <div className="ld-bar"><b style={{ transform: `scaleX(${pct / 100})` }}></b></div>
         <div className="ld-pct">{String(pct).padStart(2, "0")}%</div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Counter, Reveal, Snow, tilt } from "./fx";
+import { Reveal, Snow, tilt } from "./fx";
 import Hero3D from "./Hero3D";
 import { WA, goToPrices, useStore } from "./store";
 
@@ -102,14 +102,10 @@ export function Hero() {
             <span className="line"><span>كوينز eFootball</span></span>
             <span className="line"><span className="gold-text">وشحن لكل الألعاب</span></span>
           </h1>
-          <p className="lead">شحن كوينز eFootball (بيس) للأندرويد والآيفون: شرعي ومضمون، ومتاح أيضًا شحن بدون دخول على الحساب. بنشتغل في المجال من 2021، وعروض الكوينز بتنزل هنا وبس.</p>
+          <p className="lead">شحن كوينز eFootball (بيس) للأندرويد والآيفون: شرعي ومضمون، ومتاح أيضًا شحن بدون دخول على الحساب. وعروض الكوينز بتنزل هنا أول بأول.</p>
           <div className="hero-cta">
             <a href="#prices" className="btn btn-gold">تصفح العروض 🟡</a>
             <a href={`https://wa.me/${WA}`} target="_blank" rel="noopener" className="btn btn-ghost">كلمنا واتساب</a>
-          </div>
-          <div className="hero-stats">
-            <div><Counter to={5} /><small>سنين خبرة</small></div>
-            <div><Counter to={7} /><small>خدمات شحن</small></div>
           </div>
         </div>
       </div>
@@ -119,7 +115,7 @@ export function Hero() {
 }
 
 /* ---------------- MARQUEE ---------------- */
-const M_ITEMS = ["شحن شرعي ومضمون", "6500 كوين أندرويد بـ 1950ج", "7190 كوين موقع اليابان بـ 2230ج", "بطولة Amir Store الشتوية - 64 لاعب", "خبرة من 2021", "لحد 30,000 كوين في طلب واحد", "شحن بدخول أو من غير دخول", "ضمان بالإيصال", "موجود شحن كل الألعاب"];
+const M_ITEMS = ["شحن شرعي ومضمون", "6500 كوين أندرويد بـ 1950ج", "7190 كوين موقع اليابان بـ 2230ج", "بطولة Amir Store الشتوية - 64 لاعب", "شدات ببجي بالـ ID", "لحد 30,000 كوين في طلب واحد", "شحن بدخول أو من غير دخول", "ضمان بالإيصال", "موجود شحن كل الألعاب"];
 export function Marquee() {
   const all = [...M_ITEMS, ...M_ITEMS, ...M_ITEMS, ...M_ITEMS];
   return (
@@ -137,7 +133,7 @@ export function Marquee() {
 const FEATS = [
   ["🛡️", "شحن شرعي ومضمون", "كل الكوينز بتوصل بطريقة رسمية وآمنة على حسابك."],
   ["🔒", "إنت اللي تختار", "اشحن بالدخول على حسابك بأقل سعر، أو من غير أي دخول بتكلفة أعلى شوية."],
-  ["⚡", "خبرة من 2021", "5 سنين في المجال بفضل الله، وإحنا هنا عيلة مش ستور."],
+  ["⚡", "شحن سريع", "طلبك بيتنفذ في أسرع وقت بعد تأكيد التحويل، وضمان بالإيصال."],
   ["🎮", "شحن كل الألعاب", "eFootball وببجي وألعاب تانية كتير في مكان واحد."],
 ];
 export function Features() {
@@ -286,7 +282,7 @@ export function About() {
         <Reveal className="about-card">
           <span className="kicker" style={{ color: "var(--gold)", fontWeight: 900, letterSpacing: 4, fontSize: 13 }}>WHY AMIR STORE</span>
           <h2 className="display">إحنا هنا <span className="gold-text">عيلة</span> مش ستور</h2>
-          <p>من 2021 بنشحن لآلاف اللاعيبة بنفس الأمانة. عروض الكوينز بتنزل على قناتنا الرسمية على الواتساب أول بأول.</p>
+          <p>بنشحن لآلاف اللاعيبة بنفس الأمانة. عروض الكوينز بتنزل على قناتنا الرسمية على الواتساب أول بأول.</p>
           <a className="btn btn-wa wa-channel" href="https://whatsapp.com/channel/0029VarB54A2kNFgoS31ZI11" target="_blank" rel="noopener">📢 تابع قناتنا على واتساب</a>
           <p>الاستور للشحن فقط، ومالناش علاقة ببيع أو شراء الحسابات.</p>
           <div className="links-row">

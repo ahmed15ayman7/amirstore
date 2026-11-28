@@ -10,7 +10,7 @@ export const SITE_URL = (
 export const SITE_NAME = "Amir Store";
 export const SEO_TITLE = "Amir Store | شحن كوينز eFootball بيس 2027 بأرخص سعر في مصر";
 export const SEO_DESC =
-  "شحن كوينز eFootball (بيس) أندرويد وآيفون وشدات ببجي موبايل بالـ ID بأقل سعر في مصر، شرعي ومضمون. عروض يومية، دفع فودافون كاش وإنستاباي، وشحن لكل الألعاب. Amir Store من 2021.";
+  "شحن كوينز eFootball (بيس) أندرويد وآيفون وشدات ببجي موبايل بالـ ID بأقل سعر في مصر، شرعي ومضمون. عروض يومية، دفع فودافون كاش وإنستاباي، وشحن لكل الألعاب.";
 export const SEO_KEYWORDS = [
   "شحن كوينز",
   "شحن كوينز eFootball",
