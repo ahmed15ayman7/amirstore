@@ -31,10 +31,23 @@ function useCartLines() {
 }
 
 function PromoBox() {
-  const { promo, setPromo, data, toast } = useStore();
+  const { promo, setPromo, data, toast, user } = useStore();
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  // a code applied as a guest is checked again once the customer logs in (one use per customer)
+  useEffect(() => {
+    if (!promo || !user) return;
+    fetch("/api/promo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: promo.code }) })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d?.ok) {
+          setPromo(null);
+          setErr(d?.error || "الكود مش صحيح");
+        }
+      })
+      .catch(() => {});
+  }, [user?.phone]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!data.promoPercent) return null;
   if (promo)
     return (
@@ -88,7 +101,7 @@ function PointsBox({ earned }: { earned: number }) {
 }
 
 export default function CartDrawer() {
-  const { cart, setQty, clearCart, cartOpen, openCart, user, setUser, openAuth, pendingCheckout, toast, promo, setUsePoints } = useStore();
+  const { cart, setQty, clearCart, cartOpen, openCart, user, setUser, openAuth, pendingCheckout, toast, promo, setPromo, setUsePoints } = useStore();
   const { lines, subtotal, discount, used, total, earned } = useCartLines();
   const [note, setNote] = useState("");
   const [pay, setPay] = useState(PAY[0]);
@@ -149,6 +162,7 @@ export default function CartDrawer() {
     setTimeout(() => {
       clearCart();
       setUsePoints(false);
+      setPromo(null);
       setOrderId(null);
       setNote("");
       openCart(false);
