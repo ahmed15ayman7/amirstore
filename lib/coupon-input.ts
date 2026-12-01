@@ -1,0 +1,7 @@
+// dates come from <input type="date"> as YYYY-MM-DD in Cairo time: starts at 00:00, ends at 23:59:59
+export const startOfDay = (d: unknown) => (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T00:00:00+02:00`) : null);
+export const endOfDay = (d: unknown) => (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T23:59:59+02:00`) : null);
+export const pct = (v: unknown) => {
+  const n = Math.round(Number(v));
+  return n >= 1 && n <= 90 ? n : null;
+};

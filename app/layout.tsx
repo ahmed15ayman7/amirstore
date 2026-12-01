@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { SEO_DESC, SEO_KEYWORDS, SEO_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
-import "./globals.css";
-import "./store-v2.css";
 
 const LOGO = { url: "/logo.png", width: 640, height: 640, alt: "Amir Store — شحن كوينز eFootball" };
 

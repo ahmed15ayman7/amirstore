@@ -1,16 +1,16 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { WA, fmt, useStore } from "./store";
+import { fmt, useStore } from "./store";
 import { isPromoKind, itemTitle, promoDiscount } from "@/lib/pricing";
-import { MIN_REDEEM, POINT_VALUE, pointsEarned, pointsToUse } from "@/lib/points";
+import { pointsEarned, pointsToUse } from "@/lib/points";
 
-const PAY = ["طريقة الدفع: فودافون كاش", "طريقة الدفع: إنستاباي", "طريقة الدفع: اتصالات / أورانج كاش"];
 const newOrderId = () => "AS-" + Date.now().toString(36).slice(-5).toUpperCase();
 
 type Line = { id: string; coins: number; qty: number; price: number; platform: string; offer: string; kind: string; title: string; label: string };
 
 function useCartLines() {
-  const { cart, getItem, promo, user, usePoints } = useStore();
+  const { cart, getItem, promo, user, usePoints, data } = useStore();
+  const rules = data.site.points;
   return useMemo(() => {
     const lines: Line[] = Object.keys(cart)
       .filter((id) => cart[id] > 0 && getItem(id))
@@ -24,10 +24,10 @@ function useCartLines() {
     const discount = promoDiscount(lines, promo?.percent ?? 0);
     const count = lines.reduce((a, i) => a + i.qty, 0);
     const payable = subtotal - discount;
-    const used = user && usePoints ? pointsToUse(user.points, payable) : 0;
-    const total = payable - used * POINT_VALUE;
-    return { lines, subtotal, discount, used, total, earned: pointsEarned(total), count };
-  }, [cart, getItem, promo, user, usePoints]);
+    const used = user && usePoints ? pointsToUse(user.points, payable, rules) : 0;
+    const total = payable - used * rules.value;
+    return { lines, subtotal, discount, used, total, earned: pointsEarned(total, rules), count, rules };
+  }, [cart, getItem, promo, user, usePoints, rules]);
 }
 
 function PromoBox() {
@@ -81,7 +81,8 @@ function PromoBox() {
 }
 
 function PointsBox({ earned }: { earned: number }) {
-  const { user, usePoints, setUsePoints } = useStore();
+  const { user, usePoints, setUsePoints, data } = useStore();
+  const { value: POINT_VALUE, min: MIN_REDEEM } = data.site.points;
   const bal = user?.points ?? 0;
   return (
     <div className="pts">
@@ -95,16 +96,19 @@ function PointsBox({ earned }: { earned: number }) {
           <div className="pts-line">🎁 معاك <b>{fmt(bal)}</b> نقطة · تقدر تستخدمها من {MIN_REDEEM} نقطة</div>
         )
       )}
-      {earned > 0 && <div className="pts-line earn">🎁 {user ? "هتكسب" : "سجّل واكسب"} <b>{fmt(earned)}</b> نقطة مع الطلب ده</div>}
+      {earned > 0 && <div className="pts-line earn">🎁 {user ? "هتكسب" : "سجّل واكسب"} <b>{fmt(earned)}</b> نقطة مع الطلب ده (بعد تأكيد الدفع)</div>}
     </div>
   );
 }
 
 export default function CartDrawer() {
   const { cart, setQty, clearCart, cartOpen, openCart, user, setUser, openAuth, pendingCheckout, toast, promo, setPromo, setUsePoints } = useStore();
-  const { lines, subtotal, discount, used, total, earned } = useCartLines();
+  const { lines, subtotal, discount, used, total, earned, rules } = useCartLines();
+  const { data } = useStore();
+  const PAY = data.site.payments.map((p) => "طريقة الدفع: " + p.n);
+  const POINT_VALUE = rules.value;
   const [note, setNote] = useState("");
-  const [pay, setPay] = useState(PAY[0]);
+  const [pay, setPay] = useState(PAY[0] ?? "");
   const [orderId, setOrderId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -126,8 +130,8 @@ export default function CartDrawer() {
       (discount || used ? `\n\nالمجموع: ${fmt(subtotal)}ج` : "") +
       (discount ? `\nكود الخصم ${promo!.code} (-${promo!.percent}%): -${fmt(discount)}ج` : "") +
       (used ? `\nخصم النقاط (${fmt(used)} نقطة): -${fmt(used * POINT_VALUE)}ج` : "") +
-      `\n\nالإجمالي: ${fmt(total)} جنيه${earned ? `\nنقاط مكتسبة: +${fmt(earned)}` : ""}\n${pay}${note.trim() ? "\nملاحظات: " + note.trim() : ""}`;
-    href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+      `\n\nالإجمالي: ${fmt(total)} جنيه${earned ? `\nنقاط هيكسبها بعد التأكيد: +${fmt(earned)}` : ""}\n${pay}${note.trim() ? "\nملاحظات: " + note.trim() : ""}`;
+    href = `https://wa.me/${data.site.contact.wa}?text=${encodeURIComponent(msg)}`;
   }
 
   const onCheckout = (e: React.MouseEvent) => {

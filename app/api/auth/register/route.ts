@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { normPhone, publicUser, setSession } from "@/lib/auth";
+import { notify } from "@/lib/notify";
 
 export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
@@ -19,5 +20,6 @@ export async function POST(req: Request) {
     data: { name: name.slice(0, 80), phone, email: email || null, platform: platform || null, password: await bcrypt.hash(pass, 10) },
   });
   await setSession(user.id);
+  await notify("customer", `عميل جديد سجّل: ${user.name} · ${user.phone}`, "/admin/customers/" + user.id, false);
   return Response.json({ user: publicUser(user) });
 }

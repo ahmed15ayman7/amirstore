@@ -1,40 +1,33 @@
 import "server-only";
+import { prisma } from "@/lib/db";
 
 /**
- * Promo codes. They apply to the whole cart (offers, base prices and bundles).
- * - Built-in campaigns below (code, %, end date). The server rejects a code after its end date.
- * - Optional extra code from env: PROMO_CODE="AMIR10" PROMO_PERCENT="10" PROMO_ENDS_AT="2026-12-31T23:59:59+02:00"
+ * Coupons live in the Coupon table and are managed from the dashboard.
+ * A coupon applies to the whole cart. Checks: active, inside its dates, under its max uses,
+ * and (when oncePerUser) not used before by this customer. Cancelled orders don't count as a use.
  */
-type Promo = { code: string; percent: number; endsAt?: string };
+const live = { NOT: { status: "cancel" } };
 
-const CAMPAIGNS: Promo[] = [
-  // أسبوع واحد بس: من 28 نوفمبر لحد آخر يوم 5 ديسمبر 2026 (توقيت مصر)
-  { code: "AMIRSTORE", percent: 6, endsAt: "2026-12-05T23:59:59+02:00" },
-];
-
-function allPromos(): Promo[] {
-  const list = [...CAMPAIGNS];
-  const envCode = (process.env.PROMO_CODE || "").trim().toUpperCase();
-  if (envCode) list.push({ code: envCode, percent: Number(process.env.PROMO_PERCENT || 10), endsAt: process.env.PROMO_ENDS_AT || undefined });
-  return list;
-}
-
-const isLive = (p: Promo, now = Date.now()) =>
-  Number.isFinite(p.percent) && p.percent > 0 && p.percent < 100 && (!p.endsAt || isNaN(Date.parse(p.endsAt)) || Date.parse(p.endsAt) > now);
-
-export const activePromos = () => allPromos().filter((p) => isLive(p));
-
-/** returns the discount % for a code, or 0 when it's wrong or expired */
-export function checkPromo(code: unknown): number {
+export async function checkPromo(code: unknown, userId?: string): Promise<{ percent: number; error?: string }> {
   const given = String(code || "").trim().toUpperCase();
-  if (!given) return 0;
-  return activePromos().find((p) => p.code.toUpperCase() === given)?.percent ?? 0;
+  if (!given) return { percent: 0 };
+  const c = await prisma.coupon.findUnique({ where: { code: given } });
+  const now = new Date();
+  if (!c || !c.active || c.percent <= 0 || c.percent >= 100 || (c.startsAt && c.startsAt > now) || (c.endsAt && c.endsAt <= now))
+    return { percent: 0, error: "الكود ده مش صحيح أو انتهى" };
+  if (c.maxUses != null && (await prisma.order.count({ where: { promo: given, ...live } })) >= c.maxUses)
+    return { percent: 0, error: "الكود ده خلص عدد مرات استخدامه" };
+  if (userId && c.oncePerUser && (await prisma.order.findFirst({ where: { userId, promo: given, ...live }, select: { id: true } })))
+    return { percent: 0, error: "استخدمت الكود ده قبل كده، الكود بيتستخدم مرة واحدة بس" };
+  return { percent: c.percent };
 }
 
-/** what the page may show (never the code itself): best live % and when it ends */
-export function promoPublic() {
-  const live = activePromos();
-  if (!live.length) return { percent: 0, endsAt: null as string | null };
-  const best = live.reduce((a, b) => (b.percent > a.percent ? b : a));
-  return { percent: best.percent, endsAt: best.endsAt && !isNaN(Date.parse(best.endsAt)) ? new Date(best.endsAt).toISOString() : null };
+/** what the page may show (never a code): the best live % and when it ends */
+export async function promoPublic() {
+  const now = new Date();
+  const list = await prisma.coupon
+    .findMany({ where: { active: true, OR: [{ startsAt: null }, { startsAt: { lte: now } }], AND: [{ OR: [{ endsAt: null }, { endsAt: { gt: now } }] }] }, orderBy: { percent: "desc" } })
+    .catch(() => []);
+  const best = list[0];
+  return { percent: best?.percent ?? 0, endsAt: best?.endsAt ? best.endsAt.toISOString() : null };
 }
