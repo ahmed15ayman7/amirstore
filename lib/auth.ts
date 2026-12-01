@@ -29,7 +29,8 @@ export async function getUser() {
   const expected = sign(`${id}.${exp}`);
   if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
   if (+exp < Date.now() / 1000) return null;
-  return prisma.user.findUnique({ where: { id } });
+  const u = await prisma.user.findUnique({ where: { id } });
+  return u && !u.blocked ? u : null;
 }
 
 export const publicUser = (u: { name: string; phone: string; email: string | null; platform: string | null; points?: number }) => ({

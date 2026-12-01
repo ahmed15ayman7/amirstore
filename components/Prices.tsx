@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Reveal, tilt } from "./fx";
-import { WA, fmt, useStore } from "./store";
+import { fmt, useStore } from "./store";
 import { per1000 } from "@/lib/pricing";
 import type { Platform, Product } from "@/lib/types";
 
@@ -16,7 +16,8 @@ function Coin({ label }: { label: string }) {
 
 /* ---------------- product card ---------------- */
 function ProductCard({ it, i, compare, best, P }: { it: Product; i: number; compare?: number; best?: boolean; P: Platform }) {
-  const { addToCart } = useStore();
+  const { addToCart, data } = useStore();
+  const WA = data.site.contact.wa;
   const [done, setDone] = useState(false);
   const t = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(t.current), []);

@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { WA, fmt, goToPrices, useStore } from "./store";
+import { fmt, goToPrices, useStore } from "./store";
+import { DEFAULT_SITE, type BotEntry } from "@/lib/site";
+
+// the WhatsApp number is set from the dashboard; this holds the current one for the answers below
+let WA = DEFAULT_SITE.contact.wa;
 import type { Platform } from "@/lib/types";
 import { itemTitle } from "@/lib/pricing";
 
@@ -84,7 +88,7 @@ const BOT_KB: Entry[] = [
     acts: [{ t: "go", id: "tournament", label: "تفاصيل البطولة" }, waBtn("عايز أشترك في البطولة الشتوية", "سجّلني")] },
   { k: ["بيع", "شراء", "اشتري حساب", "ابيع", "حسابات"], a: "الاستور للشحن فقط، ومالناش أي علاقة ببيع أو شراء الحسابات." },
   { k: ["شكوي", "شكوه", "مشكله", "موصلش", "موصلتش", "اتاخر", "زعلان", "دعم", "مساعده", "support", "help"], a: "آسفين لو حصلت أي مشكلة 🙏 كلم الدعم والمساعدة على الواتساب وابعت رقم طلبك، وهنحلها معاك في أسرع وقت: 01030802437",
-    acts: [{ t: "link", wa: true, href: `https://wa.me/${WA}`, label: "الدعم والمساعدة 💬" }] },
+    acts: [{ t: "link", wa: true, href: "WA_SELF", label: "الدعم والمساعدة 💬" }] },
   { k: ["سن", "عمري", "21", "18", "صغير"], a: "عروض موقع My Konami لازم يكون سنك فوق 21 سنة، والبطولة لازم فوق 18 سنة. عروض اللعبة العادية متاحة للكل." },
   { k: ["تسجيل", "اسجل", "حساب جديد", "register"], a: "التسجيل بيكون مرة واحدة بس عند أول طلب: اسمك ورقم الواتساب وكلمة سر. بعد كده كل طلباتك بتتحفظ في «حسابي».", acts: [{ t: "auth", label: "سجّل دلوقتي" }] },
   { k: ["سلام", "اهلا", "هاي", "مرحبا", "hi", "hello", "ازيك"], a: "أهلاً بيك في Amir Store 👋 أقدر أساعدك في الأسعار، وطريقة الطلب، والبطولة. اسأل اللي انت عايزه." },
@@ -114,7 +118,8 @@ function botAnswer(q: string, kb: Entry[]): Entry {
 
 export default function ChatBot() {
   const { user, setTab, openAuth, data } = useStore();
-  const kb = useMemo(() => [...priceEntries(data.platforms), ...BOT_KB], [data]);
+  WA = data.site.contact.wa;
+  const kb = useMemo(() => [...customEntries(data.site.bot), ...priceEntries(data.platforms), ...BOT_KB], [data]);
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(false);
@@ -182,7 +187,7 @@ export default function ChatBot() {
                 <div className="acts">
                   {m.acts.map((a, i) =>
                     a.t === "link" ? (
-                      <a key={i} className={a.wa ? "wa" : undefined} href={a.href} target="_blank" rel="noopener">{a.label}</a>
+                      <a key={i} className={a.wa ? "wa" : undefined} href={waHref(a.href)} target="_blank" rel="noopener">{a.label}</a>
                     ) : (
                       <button key={i} onClick={() => runAct(a)}>{a.label}</button>
                     )
@@ -212,3 +217,18 @@ export default function ChatBot() {
     </>
   );
 }
+
+/* answers added from the dashboard: keywords split by comma, optional button (a link, or WhatsApp when empty) */
+function customEntries(list: BotEntry[]): Entry[] {
+  return list
+    .filter((b) => b.k && b.a)
+    .map((b) => ({
+      w: 1.5,
+      k: b.k.split(/[,،]/).map((x) => x.trim()).filter(Boolean),
+      a: b.a,
+      acts: b.btn ? [b.href ? { t: "link" as const, href: b.href, label: b.btn } : waBtn(b.a.slice(0, 60), b.btn)] : undefined,
+    }));
+}
+
+// links built before the dashboard number loaded point at the default number: swap in the current one
+const waHref = (h: string) => (h === "WA_SELF" ? `https://wa.me/${WA}` : h.replace("wa.me/" + DEFAULT_SITE.contact.wa, "wa.me/" + WA));

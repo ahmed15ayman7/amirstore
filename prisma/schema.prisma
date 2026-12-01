@@ -15,8 +15,68 @@ model User {
   platform  String?
   password  String
   points    Int      @default(0) // bonus points balance
+  blocked     Boolean  @default(false)
+  blockReason String?
+  adminNote   String?  // internal, customers never see it
   createdAt DateTime @default(now())
   orders    Order[]
+  pointsLog PointsLog[]
+}
+
+/* dashboard */
+model Admin {
+  id        String   @id @default(cuid())
+  name      String
+  username  String   @unique
+  password  String
+  role      String   @default("staff") // owner | staff
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model PointsLog {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Int
+  reason    String
+  by        String?  // admin name, or null when automatic
+  createdAt DateTime @default(now())
+}
+
+model Coupon {
+  code       String    @id // stored upper case
+  percent    Int
+  startsAt   DateTime?
+  endsAt     DateTime?
+  maxUses    Int?
+  oncePerUser Boolean  @default(true)
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  who       String
+  action    String
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  kind      String   // order | customer | system | ga
+  text      String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Asset {
+  id        String   @id @default(cuid())
+  mime      String
+  name      String
+  data      Bytes
+  createdAt DateTime @default(now())
 }
 
 model Platform {
@@ -72,6 +132,10 @@ model Order {
   pointsEarned Int    @default(0)
   pay       String
   note      String?
+  adminNote String?
+  // points earned are credited when an admin confirms payment; rows from before the dashboard were credited at send
+  pointsCredited Boolean @default(true)
+  // new | paid | done | cancel (orders saved by the old site keep "اتبعت على واتساب" = new)
   status    String      @default("اتبعت على واتساب")
   createdAt DateTime    @default(now())
   items     OrderItem[]

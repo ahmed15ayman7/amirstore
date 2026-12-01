@@ -82,11 +82,19 @@ const FAQ = [
   ["بتبيعوا أو بتشتروا حسابات؟", "لأ، الاستور للشحن فقط ومالناش أي علاقة بالحسابات."],
 ];
 
+/* one-time moves for the dashboard; safe to run on every deploy */
+async function migrate() {
+  // the coupon that used to live in code
+  if ((await prisma.coupon.count()) === 0)
+    await prisma.coupon.create({ data: { code: "AMIRSTORE", percent: 6, endsAt: new Date("2026-12-05T23:59:59+02:00"), oncePerUser: true, active: true } });
+}
+
 async function main() {
-  // `--sync` (used in the Vercel build): reseed the catalog only when CATALOG_VERSION changed
-  const current = await prisma.setting.findUnique({ where: { key: "catalogVersion" } });
-  if (process.argv.includes("--sync") && current?.value === CATALOG_VERSION) {
-    console.log(`Catalog already at ${CATALOG_VERSION} — skipping seed`);
+  await migrate();
+  // `--sync` (used in the Vercel build): the dashboard owns the catalog now, so a deploy only fills an EMPTY database.
+  // `npm run db:seed` without --sync still resets the catalog to this file.
+  if (process.argv.includes("--sync") && (await prisma.platform.count()) > 0) {
+    console.log("Catalog managed from the dashboard — skipping seed");
     return;
   }
   await prisma.product.deleteMany();

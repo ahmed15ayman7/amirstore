@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { coinBurst, fmt, useStore } from "./store";
 import type { Order } from "@/lib/types";
 import { itemTitle } from "@/lib/pricing";
-import { MIN_REDEEM, POINTS_PER_1000, POINT_VALUE } from "@/lib/points";
 
 const DEFAULT_HINT = "سجّل مرة واحدة وكل طلباتك هتتحفظ في حسابك";
 const EMPTY = { fName: "", fPhone: "", fPlat: "أندرويد", fEmail: "", fPass: "" };
@@ -13,7 +12,8 @@ const normPhone = (p: string) =>
   p.replace(/[^\d٠-٩]/g, "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/^(\+?20)/, "0").replace(/^20(?=1)/, "0");
 
 export default function AuthModal() {
-  const { auth, closeAuth, user, setUser, toast, pendingCheckout, openCart, getItem } = useStore();
+  const { auth, closeAuth, user, setUser, toast, pendingCheckout, openCart, getItem, data } = useStore();
+  const { per1000: POINTS_PER_1000, value: POINT_VALUE, min: MIN_REDEEM } = data.site.points;
   const [mode, setMode] = useState<"reg" | "login">("reg");
   const [f, setF] = useState<F>(EMPTY);
   const [err, setErr] = useState("");

@@ -2,9 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Reveal, Snow, tilt } from "./fx";
 import Hero3D from "./Hero3D";
-import { WA, goToPrices, useStore } from "./store";
+import { goToPrices, useStore } from "./store";
 
-const TOUR_WA = `https://wa.me/${WA}?text=${encodeURIComponent("عايز أشترك في بطولة Amir Store الشتوية")}`;
+/* every text below comes from the dashboard (data.site), defaults in lib/site.ts */
+const useSite = () => useStore().data.site;
+const waLink = (n: string, text?: string) => `https://wa.me/${n}${text ? "?text=" + encodeURIComponent(text) : ""}`;
 
 function Brand() {
   return (
@@ -73,6 +75,7 @@ export function Nav() {
 
 /* ---------------- HERO ---------------- */
 export function Hero() {
+  const site = useSite();
   const vid = useRef<HTMLVideoElement>(null);
   const [noVideo, setNoVideo] = useState(false);
   useEffect(() => {
@@ -92,20 +95,20 @@ export function Hero() {
     <header className="hero" id="home">
       {/* فيديو الخلفية: حط ملف hero.mp4 في فولدر public وهيشتغل تلقائي */}
       <video className="hero-video" ref={vid} autoPlay muted loop playsInline preload="auto" style={noVideo ? { display: "none" } : undefined}>
-        <source src="/hero.mp4" type="video/mp4" />
+        <source src={site.hero.video || "/hero.mp4"} type="video/mp4" />
       </video>
       <Hero3D />
       <div className="container">
         <div className="hero-content">
-          <div className="pill"><i></i> الموقع الوحيد والموثق لـ Amir Store</div>
+          <div className="pill"><i></i> {site.hero.pill}</div>
           <h1 className="display">
-            <span className="line"><span>كوينز eFootball</span></span>
-            <span className="line"><span className="gold-text">وشحن لكل الألعاب</span></span>
+            <span className="line"><span>{site.hero.line1}</span></span>
+            <span className="line"><span className="gold-text">{site.hero.line2}</span></span>
           </h1>
-          <p className="lead">شحن كوينز eFootball (بيس) للأندرويد والآيفون: شرعي ومضمون، ومتاح أيضًا شحن بدون دخول على الحساب. وعروض الكوينز بتنزل هنا أول بأول.</p>
+          <p className="lead">{site.hero.lead}</p>
           <div className="hero-cta">
             <a href="#prices" className="btn btn-gold">تصفح العروض 🟡</a>
-            <a href={`https://wa.me/${WA}`} target="_blank" rel="noopener" className="btn btn-ghost">كلمنا واتساب</a>
+            <a href={waLink(site.contact.wa)} target="_blank" rel="noopener" className="btn btn-ghost">كلمنا واتساب</a>
           </div>
         </div>
       </div>
@@ -115,9 +118,9 @@ export function Hero() {
 }
 
 /* ---------------- MARQUEE ---------------- */
-const M_ITEMS = ["شحن شرعي ومضمون", "6500 كوين أندرويد بـ 1950ج", "7190 كوين موقع اليابان بـ 2230ج", "بطولة Amir Store الشتوية - 64 لاعب", "شدات ببجي بالـ ID", "لحد 30,000 كوين في طلب واحد", "شحن بدخول أو من غير دخول", "ضمان بالإيصال", "🎁 20 نقطة Bonus مع كل 1000ج", "موجود شحن كل الألعاب"];
 export function Marquee() {
-  const all = [...M_ITEMS, ...M_ITEMS, ...M_ITEMS, ...M_ITEMS];
+  const M = useSite().marquee;
+  const all = [...M, ...M, ...M, ...M];
   return (
     <div className="marquee-wrap">
     <div className="marquee">
@@ -130,18 +133,13 @@ export function Marquee() {
 }
 
 /* ---------------- FEATURES ---------------- */
-const FEATS = [
-  ["🛡️", "شحن شرعي ومضمون", "كل الكوينز بتوصل بطريقة رسمية وآمنة على حسابك."],
-  ["🔒", "إنت اللي تختار", "اشحن بالدخول على حسابك بأقل سعر، أو من غير أي دخول بتكلفة أعلى شوية."],
-  ["⚡", "شحن سريع", "طلبك بيتنفذ في أسرع وقت بعد تأكيد التحويل، وضمان بالإيصال."],
-  ["🎮", "شحن كل الألعاب", "eFootball وببجي وألعاب تانية كتير في مكان واحد."],
-];
 export function Features() {
+  const FEATS = useSite().features;
   return (
     <section>
       <div className="container">
         <div className="features">
-          {FEATS.map(([ic, h, p]) => (
+          {FEATS.map(({ ic, h, p }) => (
             <Reveal key={h} className="feat"><div className="ic">{ic}</div><h3>{h}</h3><p>{p}</p></Reveal>
           ))}
         </div>
@@ -179,25 +177,19 @@ export function Services() {
 }
 
 /* ---------------- HOW TO ORDER ---------------- */
-const STEPS: [string, string, string][] = [
-  ["🎯", "اختار عرضك", "من العروض أو الأسعار الأساسية، أو خلّي الحاسبة تختارلك أرخص تشكيلة."],
-  ["🛒", "ضيفه للسلة", "تقدر تجمع أكتر من باقة وتطبق كود الخصم لو معاك."],
-  ["👤", "سجّل مرة واحدة", "اسمك ورقم الواتساب بس، وكل طلباتك تتحفظ في حسابك."],
-  ["💬", "ابعت على واتساب", "الطلب بيوصل للأدمن جاهز برقمه، وتدفع فودافون كاش أو إنستاباي."],
-  ["⚡", "الكوينز توصلك", "شحن شرعي بالطريقة اللي اخترتها (بدخول أو من غير دخول)، وضمان بالإيصال."],
-];
 export function HowTo() {
+  const STEPS = useSite().steps;
   return (
     <section id="how" style={{ paddingTop: 40 }}>
       <div className="container">
         <Reveal className="sec-head">
           <span className="kicker">How It Works</span>
-          <h2 className="display">طلبك في <span className="gold-text">5 خطوات</span></h2>
+          <h2 className="display">طلبك في <span className="gold-text">{STEPS.length} خطوات</span></h2>
           <p>من غير لف ولا تعقيد، من اختيار العرض لحد ما الكوينز توصل حسابك.</p>
         </Reveal>
         <Reveal className="steps">
           <div className="steps-line"><i></i></div>
-          {STEPS.map(([ic, h, p], i) => (
+          {STEPS.map(({ ic, h, p }, i) => (
             <div className="step" key={h} style={{ "--d": i * 0.18 + "s" } as React.CSSProperties}>
               <div className="step-ic"><span>{ic}</span><em>{i + 1}</em></div>
               <h3>{h}</h3>
@@ -213,26 +205,26 @@ export function HowTo() {
 
 /* ---------------- TOURNAMENT ---------------- */
 export function Tournament() {
+  const site = useSite(), t = site.tournament;
+  if (!t.show) return null;
   return (
     <section id="tournament">
       <Snow />
       <div className="container tour">
-        <Reveal className="tour-img"><img src="/winter-cup.jpg" alt="بطولة Amir Store الشتوية eFootball" loading="lazy" decoding="async" /></Reveal>
+        <Reveal className="tour-img"><img src={t.poster || "/winter-cup.jpg"} alt={t.title1 + " " + t.title2} loading="lazy" decoding="async" /></Reveal>
         <Reveal>
-          <span className="kicker" style={{ color: "var(--ice)", fontWeight: 900, letterSpacing: 4, fontSize: 13 }}>WINTER CUP 2027</span>
-          <h2 className="display">انطلاق بطولة<br /><span className="ice-text">Amir Store الشتوية</span></h2>
-          <p style={{ color: "#c7d6e2" }}>البطولة بنظام الكاس وأدوار إقصاء، وفيها 64 لاعب.</p>
+          <span className="kicker" style={{ color: "var(--ice)", fontWeight: 900, letterSpacing: 4, fontSize: 13 }}>{t.kicker}</span>
+          <h2 className="display">{t.title1}<br /><span className="ice-text">{t.title2}</span></h2>
+          <p style={{ color: "#c7d6e2" }}>{t.desc}</p>
           <div className="meta">
-            <div><b>64</b><small>لاعب</small></div>
-            <div><b>6</b><small>أدوار إقصاء</small></div>
+            <div><b>{t.players}</b><small>لاعب</small></div>
+            <div><b>{t.rounds}</b><small>أدوار إقصاء</small></div>
             <div><b>🏆</b><small>بطل واحد</small></div>
           </div>
           <ul className="rules">
-            <li>تكون بتتعامل معانا، أو متفاعل في القناة أو الاستوري على الأقل.</li>
-            <li>سنك يكون أكبر من 18 سنة.</li>
-            <li>تحترم غيرك وتلتزم بمواعيد التنظيم، لأن البطولة فيها ناس كبيرة ومحترمة.</li>
+            {t.rules.map((r) => <li key={r}>{r}</li>)}
           </ul>
-          <a href={TOUR_WA} target="_blank" rel="noopener" className="btn btn-gold">❄ سجّل في البطولة</a>
+          <a href={waLink(site.contact.wa, "عايز أشترك في " + t.title1 + " " + t.title2)} target="_blank" rel="noopener" className="btn btn-gold">{t.cta}</a>
           <div className="bracket" id="bracket">
             {[16, 8, 4, 2, 1].map((n, ci) => (
               <div key={ci} className={`col${n === 1 ? " final" : ""}`}>
@@ -248,8 +240,9 @@ export function Tournament() {
 }
 
 /* ---------------- PARTNERS ---------------- */
-const PARTNERS = [["S", "Salah Nafea", "Flamma"], ["K", "KHATAR PES", "Gaming"], ["3B", "3BHADY", "Gaming"], ["Dr", "Dr Efootball", "Creator"]];
 export function Partners() {
+  const PARTNERS = useSite().partners;
+  if (!PARTNERS.length) return null;
   return (
     <section>
       <div className="container">
@@ -259,7 +252,7 @@ export function Partners() {
           <p>أدمن الشحن حالياً مع:</p>
         </Reveal>
         <div className="partners">
-          {PARTNERS.map(([a, n, s]) => (
+          {PARTNERS.map(({ a, n, s }) => (
             <Reveal key={n} className="partner"><div className="avatar">{a}</div><h4>{n}</h4><small>{s}</small></Reveal>
           ))}
         </div>
@@ -269,29 +262,25 @@ export function Partners() {
 }
 
 /* ---------------- ABOUT ---------------- */
-const CHECKS: [string, string, boolean?][] = [
-  ["يوزر التيليجرام الوحيد", "t.me/amirovic7"],
-  ["أرقام الواتساب الرسمية", "+20 103 080 2437 · wa.me/amirovic7", true],
-  ["الدعم والمساعدة", "wa.me/+201030802437", true],
-  ["شحن بدخول أو من غير دخول", "إنت اللي تختار، وحسابك أمانة معانا"],
-];
 export function About() {
+  const site = useSite(), ab = site.about, CHECKS = site.checks;
+  const gold = ab.title.indexOf("عيلة");
   return (
     <section id="about">
       <div className="container about">
         <Reveal className="about-card">
           <span className="kicker" style={{ color: "var(--gold)", fontWeight: 900, letterSpacing: 4, fontSize: 13 }}>WHY AMIR STORE</span>
-          <h2 className="display">إحنا هنا <span className="gold-text">عيلة</span> مش ستور</h2>
-          <p>بنشحن لآلاف اللاعيبة بنفس الأمانة. عروض الكوينز بتنزل على قناتنا الرسمية على الواتساب أول بأول.</p>
-          <a className="btn btn-wa wa-channel" href="https://whatsapp.com/channel/0029VarB54A2kNFgoS31ZI11" target="_blank" rel="noopener">📢 تابع قناتنا على واتساب</a>
-          <p>الاستور للشحن فقط، ومالناش علاقة ببيع أو شراء الحسابات.</p>
+          <h2 className="display">{gold >= 0 ? <>{ab.title.slice(0, gold)}<span className="gold-text">عيلة</span>{ab.title.slice(gold + 4)}</> : ab.title}</h2>
+          <p>{ab.p1}</p>
+          {site.contact.channel && <a className="btn btn-wa wa-channel" href={site.contact.channel} target="_blank" rel="noopener">📢 تابع قناتنا على واتساب</a>}
+          <p>{ab.p2}</p>
           <div className="links-row">
-            <a className="btn btn-ghost" href="https://www.facebook.com/share/p/1BFrnnuxXy/?mibextid=wwXIfr" target="_blank" rel="noopener">📌 بوست الضمان</a>
-            <a className="btn btn-ghost" href="https://t.me/amirovic7" target="_blank" rel="noopener">✈️ تيليجرام @amirovic7</a>
+            {ab.guaranteeUrl && <a className="btn btn-ghost" href={ab.guaranteeUrl} target="_blank" rel="noopener">📌 بوست الضمان</a>}
+            {site.contact.telegram && <a className="btn btn-ghost" href={`https://t.me/${site.contact.telegram}`} target="_blank" rel="noopener">✈️ تيليجرام @{site.contact.telegram}</a>}
           </div>
         </Reveal>
         <div className="checks">
-          {CHECKS.map(([b, s, ltr]) => (
+          {CHECKS.map(({ b, s, ltr }) => (
             <Reveal key={b} className="check">
               <div className="ok">✓</div>
               <div><b>{b}</b><br /><small style={{ color: "var(--muted)" }} dir={ltr ? "ltr" : undefined}>{s}</small></div>
@@ -333,6 +322,7 @@ export function Faq() {
 
 /* ---------------- CONTACT + FOOTER ---------------- */
 export function Contact() {
+  const c = useSite().contact;
   return (
     <section id="contact" style={{ paddingTop: 40 }}>
       <div className="container">
@@ -340,11 +330,10 @@ export function Contact() {
           <h2 className="display">جاهز <span className="gold-text">تشحن؟</span></h2>
           <p>ابعتلنا على الواتساب أو التيليجرام وهنرد عليك في أسرع وقت.</p>
           <div className="row">
-            <a className="btn btn-wa" href={`https://wa.me/${WA}`} target="_blank" rel="noopener">واتساب 1</a>
-            <a className="btn btn-wa" href="https://wa.me/amirovic7" target="_blank" rel="noopener">واتساب 2</a>
-            <a className="btn btn-gold" href="https://t.me/amirovic7" target="_blank" rel="noopener">تيليجرام</a>
+            <a className="btn btn-wa" href={waLink(c.wa)} target="_blank" rel="noopener">واتساب</a>
+            {c.telegram && <a className="btn btn-gold" href={`https://t.me/${c.telegram}`} target="_blank" rel="noopener">تيليجرام</a>}
           </div>
-          <div className="num-list">WhatsApp: +201030802437 · Telegram: @amirovic7</div>
+          <div className="num-list" dir="ltr">WhatsApp: +{c.wa}{c.telegram ? " · Telegram: @" + c.telegram : ""}</div>
         </Reveal>
       </div>
     </section>
@@ -365,8 +354,9 @@ export function Footer() {
 }
 
 export function WaFloat() {
+  const wa = useSite().contact.wa;
   return (
-    <a className="wa-float" href={`https://wa.me/${WA}`} target="_blank" rel="noopener" aria-label="واتساب">
+    <a className="wa-float" href={waLink(wa)} target="_blank" rel="noopener" aria-label="واتساب">
       <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3M12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4c-1-1.6-1.5-3.4-1.5-5.2C2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8M20.5 3.5C18.2 1.3 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4" /></svg>
     </a>
   );
