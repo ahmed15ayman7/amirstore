@@ -1,3 +1,5 @@
+import "./globals.css";
+import "./store-v2.css";
 import { getStoreData } from "@/lib/data";
 import { getUser, publicUser } from "@/lib/auth";
 import { buildJsonLd } from "@/lib/seo";

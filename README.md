@@ -43,3 +43,13 @@ Edit the lists in `prisma/seed.ts`, **bump `CATALOG_VERSION`**, then push. The n
 - **Accounts**: passwords are hashed with bcrypt, and the session is an HMAC-signed httpOnly cookie.
 - **Orders**: when the customer clicks "Send order on WhatsApp", the order is saved in the DB. The server recalculates every price from the DB and never trusts prices sent by the browser.
 - **Hero video**: put a `hero.mp4` file in `public/` and it plays automatically. If the file isn't there, the video is hidden, same as in the design.
+
+## Dashboard (/admin)
+- Open `/admin`. The first owner account is created on the first login from the Vercel env vars `ADMIN_USERNAME` + `ADMIN_PASSWORD` (+ optional `ADMIN_NAME`). Add more admins from «المشرفين والسجل»: **owner** (everything) or **staff** (orders, customers and notifications only).
+- Everything on the public site is editable there: prices and platforms, coupons, hero texts, marquee, features, steps, about, services, FAQ, tournament, partners, chatbot answers, contact numbers, payment methods, points rules, offers countdown. Changes go live immediately (the page is dynamic).
+- Orders: status `new → paid → done` or `cancel`. Bonus points are credited when an order is marked **paid**; cancelling takes them back and refunds any points the customer used.
+- Customers: search, filter and sort, a profile per customer, blocking with a reason (a blocked customer is signed out and cannot log in), manual points with a history.
+- Auto-save: every field saves about 0.6s after typing; switch it off from the header to save by hand.
+- Telegram alert on every new order and Google Analytics numbers on the overview: set them up from «الإعدادات».
+- Excel: orders and customers export as CSV (opens in Excel with Arabic).
+- **Prices now live in the database.** `vercel-build` only seeds an empty database; `npm run db:seed` (without --sync) still resets the catalog to `prisma/seed.ts`.

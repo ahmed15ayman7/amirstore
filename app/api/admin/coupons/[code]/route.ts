@@ -1,0 +1,31 @@
+import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/lib/admin-auth";
+import { logAction } from "@/lib/notify";
+import { endOfDay, pct, startOfDay } from "@/lib/coupon-input";
+
+export async function PATCH(req: Request, ctx: { params: Promise<{ code: string }> }) {
+  const a = await requireAdmin("owner");
+  if (a instanceof Response) return a;
+  const code = decodeURIComponent((await ctx.params).code);
+  const b = await req.json().catch(() => ({}));
+  const data: Record<string, unknown> = {};
+  if ("percent" in b) { const p = pct(b.percent); if (!p) return Response.json({ error: "النسبة لازم تكون من 1 لـ 90" }, { status: 400 }); data.percent = p; }
+  if ("startsAt" in b) data.startsAt = startOfDay(b.startsAt);
+  if ("endsAt" in b) data.endsAt = endOfDay(b.endsAt);
+  if ("maxUses" in b) data.maxUses = b.maxUses == null || Number.isNaN(Number(b.maxUses)) ? null : Math.max(1, Math.round(Number(b.maxUses)));
+  if ("oncePerUser" in b) data.oncePerUser = !!b.oncePerUser;
+  if ("active" in b) data.active = !!b.active;
+  await prisma.coupon.update({ where: { code }, data });
+  if ("active" in b) await logAction(a.name, `${b.active ? "فعّل" : "وقف"} الكوبون ${code}`);
+  else if ("percent" in b) await logAction(a.name, `غيّر نسبة الكوبون ${code} لـ ${data.percent}%`);
+  return Response.json({ ok: true });
+}
+
+export async function DELETE(_req: Request, ctx: { params: Promise<{ code: string }> }) {
+  const a = await requireAdmin("owner");
+  if (a instanceof Response) return a;
+  const code = decodeURIComponent((await ctx.params).code);
+  await prisma.coupon.delete({ where: { code } }).catch(() => {});
+  await logAction(a.name, `حذف الكوبون ${code}`);
+  return Response.json({ ok: true });
+}
