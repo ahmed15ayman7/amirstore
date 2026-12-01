@@ -7,6 +7,8 @@ import { prisma } from "@/lib/db";
 /* Admin sessions: a separate signed cookie from the customers' one. */
 const COOKIE = "amir_admin";
 const SECRET = (process.env.AUTH_SECRET || "dev-secret") + ":admin";
+// on Vercel (production or preview) admin access needs a real AUTH_SECRET, never the dev fallback
+const SECRET_OK = !!process.env.AUTH_SECRET || !process.env.VERCEL;
 const MAX_AGE = 60 * 60 * 24 * 14; // 14 days
 const sign = (v: string) => crypto.createHmac("sha256", SECRET).update(v).digest("base64url");
 
@@ -26,6 +28,7 @@ export async function clearAdminSession() {
 }
 
 export async function getAdmin(): Promise<AdminUser | null> {
+  if (!SECRET_OK) return null;
   const raw = (await cookies()).get(COOKIE)?.value;
   if (!raw) return null;
   const [id, exp, sig] = raw.split(".");
@@ -44,7 +47,7 @@ export async function getAdmin(): Promise<AdminUser | null> {
  */
 export async function adminLogin(username: string, password: string): Promise<AdminUser | null> {
   const u = username.trim().toLowerCase();
-  if (!u || !password) return null;
+  if (!u || !password || !SECRET_OK) return null;
   let a = await prisma.admin.findUnique({ where: { username: u } });
   if (!a && (await prisma.admin.count()) === 0) {
     const envU = (process.env.ADMIN_USERNAME || "").trim().toLowerCase(), envP = process.env.ADMIN_PASSWORD || "";

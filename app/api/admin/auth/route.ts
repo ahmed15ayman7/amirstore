@@ -8,6 +8,8 @@ export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
   const f = fails.get(ip);
   if (f && f.n >= 8 && Date.now() - f.t < 10 * 60 * 1000) return Response.json({ error: "محاولات كتير، استنى 10 دقايق" }, { status: 429 });
+  if (process.env.VERCEL && !process.env.AUTH_SECRET)
+    return Response.json({ error: "لازم تضيف AUTH_SECRET في إعدادات Vercel للبيئة دي الأول" }, { status: 503 });
   const b = await req.json().catch(() => ({}));
   const a = await adminLogin(String(b.username || ""), String(b.password || ""));
   if (!a) {
