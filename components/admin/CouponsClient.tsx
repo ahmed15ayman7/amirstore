@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { SaveInput, Switch, api, useSaver } from "./ui";
+import { ask } from "./dialog";
 import ScopePicker, { scopeLabel, type Catalog, type Scope } from "./ScopePicker";
 
 export type { Catalog };
@@ -38,7 +39,7 @@ export default function CouponsClient({ rows: initial, catalog }: { rows: Coup[]
     } catch (err) { toast((err as Error).message, true); }
   };
   const del = async (c: Coup) => {
-    if (!confirm(`حذف الكوبون ${c.code}؟`)) return;
+    if (!(await ask(`حذف الكوبون ${c.code}؟`, { message: "العملاء مش هيقدروا يستخدموه تاني.", ok: "حذف", tone: "danger", icon: "🗑️" }))) return;
     try { await api(`/api/admin/coupons/${encodeURIComponent(c.code)}`, "DELETE"); setRows((r) => r.filter((x) => x.code !== c.code)); }
     catch (err) { toast((err as Error).message, true); }
   };

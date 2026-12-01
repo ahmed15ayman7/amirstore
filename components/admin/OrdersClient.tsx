@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { STATUS, SaveInput, api, fmt, fmtDate, useSaver } from "./ui";
+import { ask } from "./dialog";
 
 export type OrderRow = {
   id: string; createdAt: string; status: string; total: number; discount: number; promo: string | null; pay: string; note: string | null; adminNote: string;
@@ -42,7 +43,7 @@ export default function OrdersClient({ orders: initial }: { orders: OrderRow[] }
   const runBulk = async () => {
     const ids = [...sel];
     const giving = (bulk.status === "paid" || bulk.status === "done") && !bulk.noPoints;
-    if (!confirm(`تغيير حالة ${ids.length} طلب لـ «${STATUS[bulk.status]}»${(bulk.status === "paid" || bulk.status === "done") ? (giving ? " مع إضافة النقاط للعملاء" : " بدون إضافة نقاط") : ""}؟`)) return;
+    if (!(await ask(`تغيير ${ids.length} طلب لـ «${STATUS[bulk.status]}»؟`, { message: bulk.status === "paid" || bulk.status === "done" ? (giving ? "العملاء هياخدوا نقاط الـ Bonus بتاعة الطلبات دي." : "من غير ما العملاء ياخدوا نقاط Bonus.") : bulk.status === "cancel" ? "أي نقاط استخدمها العملاء في الطلبات دي هترجعلهم." : undefined, ok: "تأكيد", tone: bulk.status === "cancel" ? "danger" : "gold", icon: bulk.status === "cancel" ? "⛔" : "✅" }))) return;
     setBulk((b) => ({ ...b, busy: true }));
     try {
       const d = await api<{ done: { id: string; status: string; pointsEarned: number; pointsCredited: boolean }[]; failed: string[] }>("/api/admin/orders/bulk", "POST", { ids, status: bulk.status, noPoints: bulk.noPoints });

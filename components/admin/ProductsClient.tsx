@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { SaveInput, SaveTextarea, Switch, api, useSaver } from "./ui";
+import { ask } from "./dialog";
 
 export type Prod = { id: string; kind: string; coins: number; price: number; sub: string; tag: string; name: string; unit: string; hot: boolean; ask: boolean; active: boolean };
 export type Plat = { key: string; label: string; notes: string; unit: string; bundleLabel: string; products: Prod[] };
@@ -30,7 +31,7 @@ export default function ProductsClient({ plats: initial }: { plats: Plat[] }) {
     } catch (e) { toast((e as Error).message, true); }
   };
   const del = async (x: Prod) => {
-    if (!confirm(`حذف الباقة ${x.name || x.coins}؟ مش هتظهر في الموقع تاني.`)) return;
+    if (!(await ask(`حذف الباقة ${x.name || x.coins}؟`, { message: "مش هتظهر في الموقع تاني.", ok: "حذف", tone: "danger", icon: "🗑️" }))) return;
     try {
       await api(`/api/admin/products/${x.id}`, "DELETE");
       setPlats((ps) => ps.map((p) => (p.key === P.key ? { ...p, products: p.products.filter((y) => y.id !== x.id) } : p)));

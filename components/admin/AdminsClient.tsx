@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Switch, api, fmtDate, useSaver } from "./ui";
+import { askText } from "./dialog";
 
 type Adm = { id: string; name: string; username: string; role: string; active: boolean };
 type Log = { id: number; who: string; action: string; at: string };
@@ -30,7 +31,7 @@ export default function AdminsClient({ meId, admins: initial, log }: { meId: str
     } catch (err) { toast((err as Error).message, true); }
   };
   const resetPass = async (a: Adm) => {
-    const p = prompt(`كلمة سر جديدة لـ ${a.name} (8 حروف على الأقل)`);
+    const p = await askText(`كلمة سر جديدة لـ ${a.name}`, { message: "8 حروف على الأقل", type: "password", minLength: 8, ok: "تغيير", icon: "🔑" });
     if (!p) return;
     await patch(a, { password: p });
   };

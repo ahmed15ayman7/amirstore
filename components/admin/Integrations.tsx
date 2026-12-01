@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api, useSaver } from "./ui";
+import { ask } from "./dialog";
 
 export type IntegrationState = { tgBot: string; tgLinked: boolean; gaProperty: string; gaEmail: string; gaKey: boolean };
 
@@ -31,7 +32,7 @@ export function TelegramCard({ bot: bot0, linked: linked0 }: { bot: string; link
   };
   const test = async () => { try { await api("/api/admin/telegram", "POST", { action: "test" }); toast("الرسالة وصلت على تيليجرام ✓"); } catch (e) { toast((e as Error).message, true); } };
   const disconnect = async () => {
-    if (!confirm("فصل بوت تيليجرام؟")) return;
+    if (!(await ask("فصل بوت تيليجرام؟", { message: "إشعارات الطلبات هتقف لحد ما تربطه تاني.", ok: "فصل", tone: "danger", icon: "🔌" }))) return;
     await api("/api/admin/telegram", "POST", { action: "disconnect" }).catch(() => {});
     setBot(""); setLinked(false); setCode("");
   };

@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Site } from "@/lib/site";
 import { Field, LinesField, ListEditor, Upload, useSiteState } from "./SiteEditors";
 import { SaveInput, SaveTextarea, api, useSaver } from "./ui";
+import { ask } from "./dialog";
 
 type Faq = { id: number; question: string; answer: string };
 type Svc = { id: number; emoji: string; title: string; desc: string; tab: string };
@@ -93,7 +94,7 @@ function Services({ rows: initial, plats }: { rows: Svc[]; plats: { key: string;
             </label>
             <div className="row" style={{ gap: 4 }}>
               <button className="btn sm" disabled={i === 0} onClick={() => { const a = rows.slice(); [a[i - 1], a[i]] = [a[i], a[i - 1]]; setRows(a); save("sv-order", () => api("/api/admin/rows/services", "PATCH", { order: a.map((x) => x.id) })); }} aria-label="لفوق">↑</button>
-              <button className="btn sm red" onClick={async () => { if (!confirm("حذف الخدمة؟")) return; await api(`/api/admin/rows/services?id=${s.id}`, "DELETE").catch(() => {}); setRows(rows.filter((x) => x.id !== s.id)); }}>حذف</button>
+              <button className="btn sm red" onClick={async () => { if (!(await ask("حذف الخدمة؟", { message: "هتختفي من الموقع على طول.", ok: "حذف", tone: "danger", icon: "🗑️" }))) return; await api(`/api/admin/rows/services?id=${s.id}`, "DELETE").catch(() => {}); setRows(rows.filter((x) => x.id !== s.id)); }}>حذف</button>
             </div>
           </div>
           <label><span className="lbl">الوصف</span><SaveInput className="in" saveKey={`sv-${s.id}-d`} value={s.desc} onSave={(v) => p(s.id, { desc: v })} /></label>
@@ -118,7 +119,7 @@ function FaqEditor({ rows: initial }: { rows: Faq[] }) {
             <label style={{ flex: "1 1 260px" }}><span className="lbl">السؤال</span><SaveInput className="in" saveKey={`fq-${f.id}-q`} value={f.question} style={{ fontWeight: 700 }} onSave={(v) => p(f.id, { question: v })} /></label>
             <div className="row" style={{ gap: 4 }}>
               <button className="btn sm" disabled={i === 0} onClick={() => { const a = rows.slice(); [a[i - 1], a[i]] = [a[i], a[i - 1]]; setRows(a); save("fq-order", () => api("/api/admin/rows/faq", "PATCH", { order: a.map((x) => x.id) })); }} aria-label="لفوق">↑</button>
-              <button className="btn sm red" onClick={async () => { if (!confirm("حذف السؤال؟")) return; await api(`/api/admin/rows/faq?id=${f.id}`, "DELETE").catch(() => {}); setRows(rows.filter((x) => x.id !== f.id)); }}>حذف</button>
+              <button className="btn sm red" onClick={async () => { if (!(await ask("حذف السؤال؟", { message: "هيختفي من الأسئلة الشائعة على طول.", ok: "حذف", tone: "danger", icon: "🗑️" }))) return; await api(`/api/admin/rows/faq?id=${f.id}`, "DELETE").catch(() => {}); setRows(rows.filter((x) => x.id !== f.id)); }}>حذف</button>
             </div>
           </div>
           <label><span className="lbl">الإجابة</span><SaveTextarea saveKey={`fq-${f.id}-a`} value={f.answer} rows={2} onSave={(v) => p(f.id, { answer: v })} /></label>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon, SaveIndicator, SaveProvider, api, fmtDate } from "./ui";
+import { DialogHost } from "./dialog";
 
 export type ShellAdmin = { name: string; role: "owner" | "staff" };
 
@@ -188,6 +189,7 @@ export default function AdminShell({ admin, newOrders, unread: unread0, children
           {children}
         </main>
       </div>
+      <DialogHost />
     </SaveProvider>
   );
 }

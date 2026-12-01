@@ -169,3 +169,17 @@ textarea.in{resize:vertical;min-height:80px}
 @keyframes wavyRise{from{opacity:0;transform:scaleY(.4)}to{opacity:1;transform:scaleY(1)}}
 @keyframes wavyPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.wavy-line,.wavy-area,.wavy-b,.wavy-dot{animation:none;opacity:1;stroke-dashoffset:0}}
+
+/* centered confirm / prompt / alert dialogs (replace the browser ones) */
+.dlg-bg{z-index:120}
+.dlg{background:linear-gradient(180deg,#17171c,#111115);border:1px solid #2e2e36;border-radius:20px;width:min(400px,100%);padding:26px 22px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,194,26,.06);animation:popIn .22s cubic-bezier(.2,.9,.3,1.2)}
+.dlg h3{margin:4px 0 0;font-size:18px;font-weight:800;color:#f4f4f5;line-height:1.5}
+.dlg p{margin:0;font-size:14px;line-height:1.7}
+.dlg .in{width:100%;margin-top:6px;text-align:center}
+.dlg-ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:rgba(255,194,26,.12);border:1px solid rgba(255,194,26,.35)}
+.dlg-danger .dlg-ic{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.4)}
+.dlg-err{color:#fca5a5;font-size:12.5px}
+.dlg-actions{display:flex;gap:10px;width:100%;margin-top:10px}
+.dlg-actions .btn{flex:1;justify-content:center;padding:11px}
+.btn.red.solid{background:#dc2626;border-color:#dc2626;color:#fff}
+.btn.red.solid:hover{background:#ef4444}
