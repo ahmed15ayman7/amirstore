@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Platform, Product, StoreData, User } from "@/lib/types";
+import type { PromoScope } from "@/lib/pricing";
 
 export { WA_NUMBER as WA } from "@/lib/contact";
 export const fmt = (n: number) => n.toLocaleString("en-US");
@@ -15,7 +16,7 @@ type Ctx = {
   setQty: (id: string, delta: number) => void;
   addToCart: (id: string, x: number, y: number) => void;
   clearCart: () => void;
-  getItem: (id: string) => (Product & { label: string; cu: string }) | null;
+  getItem: (id: string) => (Product & { label: string; cu: string; pk: string }) | null;
   cartOpen: boolean;
   openCart: (v: boolean) => void;
   auth: { open: boolean; mode: AuthMode; hint?: string; n: number };
@@ -28,8 +29,8 @@ type Ctx = {
   toastState: { text: string; on: boolean };
   badgePop: number;
   addMany: (lines: { id: string; qty: number }[], x: number, y: number) => void;
-  promo: { code: string; percent: number } | null;
-  setPromo: (p: { code: string; percent: number } | null) => void;
+  promo: { code: string; percent: number; scope?: PromoScope } | null;
+  setPromo: (p: { code: string; percent: number; scope?: PromoScope } | null) => void;
   usePoints: boolean;
   setUsePoints: (v: boolean) => void;
 };
@@ -78,14 +79,14 @@ export function StoreProvider({ data, initialUser, children }: { data: StoreData
   const [tab, setTab] = useState(data.platforms[0]?.key ?? "android");
   const [toastState, setToast] = useState({ text: "اتضاف للسلة", on: false });
   const [badgePop, setBadgePop] = useState(0);
-  const [promo, setPromo] = useState<{ code: string; percent: number } | null>(null);
+  const [promo, setPromo] = useState<{ code: string; percent: number; scope?: PromoScope } | null>(null);
   const [usePoints, setUsePoints] = useState(false);
   const pendingCheckout = useRef(false);
   const tt = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const byId = useMemo(() => {
-    const m = new Map<string, Product & { label: string; cu: string }>();
-    data.platforms.forEach((p: Platform) => p.items.forEach((it) => !it.ask && m.set(it.id, { ...it, label: p.label, cu: p.unit })));
+    const m = new Map<string, Product & { label: string; cu: string; pk: string }>();
+    data.platforms.forEach((p: Platform) => p.items.forEach((it) => !it.ask && m.set(it.id, { ...it, label: p.label, cu: p.unit, pk: p.key })));
     return m;
   }, [data]);
   const getItem = useCallback((id: string) => byId.get(id) ?? null, [byId]);

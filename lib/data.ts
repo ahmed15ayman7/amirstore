@@ -43,6 +43,7 @@ export async function getStoreData(): Promise<StoreData> {
     faq: faqs.map((f) => [f.question, f.answer] as [string, string]),
     promoPercent: promo.percent,
     promoEndsAt: promo.endsAt,
+    promoScoped: promo.scoped,
     // countdown above the offers: set from the dashboard (or OFFER_ENDS_AT env)
     offerEndsAt: validDate(site.offerEndsAt) ?? validDate(process.env.OFFER_ENDS_AT),
     site: { ...site, payments: site.payments.filter((p) => p.on) },

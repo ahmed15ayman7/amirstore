@@ -6,12 +6,17 @@ import { prisma } from "@/lib/db";
  * - to "paid" or "done": credit the earned points once (pointsCredited)
  * - to "cancel": take back credited earned points and refund the points the customer used
  * - out of "cancel" again: charge the used points again
+ * noPoints: mark paid/done without giving the earned points (the order's pointsEarned is zeroed, so a later cancel takes nothing back)
  */
-export async function setOrderStatus(id: string, status: string, by: string) {
+export async function setOrderStatus(id: string, status: string, by: string, opts: { noPoints?: boolean } = {}) {
   return prisma.$transaction(async (tx) => {
     const o = await tx.order.findUniqueOrThrow({ where: { id } });
     const from = ["new", "paid", "done", "cancel"].includes(o.status) ? o.status : "new";
     if (from === status) return o;
+    if (opts.noPoints && (status === "paid" || status === "done") && !o.pointsCredited && o.pointsEarned) {
+      o.pointsEarned = 0;
+      await tx.order.update({ where: { id }, data: { pointsEarned: 0 } });
+    }
     let credited = o.pointsCredited, delta = 0;
     const log: { amount: number; reason: string }[] = [];
     if ((status === "paid" || status === "done") && !credited && o.pointsEarned) {

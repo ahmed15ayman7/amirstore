@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { fmt, useStore } from "./store";
-import { isPromoKind, itemTitle, promoDiscount } from "@/lib/pricing";
+import { inScope, isPromoKind, isScoped, itemTitle, promoDiscount } from "@/lib/pricing";
 import { pointsEarned, pointsToUse } from "@/lib/points";
 
 const newOrderId = () => "AS-" + Date.now().toString(36).slice(-5).toUpperCase();
 
-type Line = { id: string; coins: number; qty: number; price: number; platform: string; offer: string; kind: string; title: string; label: string };
+type Line = { id: string; pk: string; coins: number; qty: number; price: number; platform: string; offer: string; kind: string; title: string; label: string };
 
 function useCartLines() {
   const { cart, getItem, promo, user, usePoints, data } = useStore();
@@ -18,10 +18,10 @@ function useCartLines() {
         const it = getItem(id)!;
         const title = itemTitle(it, it.cu);
         const offer = it.kind === "offer" ? (it.s ? "عرض - " + it.s : "عرض") : it.kind === "bundle" ? (it.c ? "باقة لاعب" : "اشتراك") : "سعر أساسي";
-        return { id, coins: it.c, qty: cart[id], price: it.p, platform: it.label.replace(/^[^ ]+ /, ""), offer, kind: it.kind, title, label: it.label };
+        return { id, pk: it.pk, coins: it.c, qty: cart[id], price: it.p, platform: it.label.replace(/^[^ ]+ /, ""), offer, kind: it.kind, title, label: it.label };
       });
     const subtotal = lines.reduce((a, i) => a + i.price * i.qty, 0);
-    const discount = promoDiscount(lines, promo?.percent ?? 0);
+    const discount = promoDiscount(lines, promo?.percent ?? 0, promo?.scope);
     const count = lines.reduce((a, i) => a + i.qty, 0);
     const payable = subtotal - discount;
     const used = user && usePoints ? pointsToUse(user.points, payable, rules) : 0;
@@ -48,14 +48,21 @@ function PromoBox() {
       })
       .catch(() => {});
   }, [user?.phone]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!data.promoPercent) return null;
-  if (promo)
+  const { lines, discount } = useCartLines();
+  if (!data.promoPercent && !promo) return null;
+  if (promo) {
+    const scoped = isScoped(promo.scope);
+    const none = scoped && lines.length > 0 && discount === 0;
     return (
-      <div className="promo on">
-        🎟️ <b dir="ltr">{promo.code}</b> متطبق · خصم {promo.percent}%
-        <a onClick={() => setPromo(null)}>إلغاء</a>
-      </div>
+      <>
+        <div className="promo on">
+          🎟️ <b dir="ltr">{promo.code}</b> متطبق · خصم {promo.percent}%{scoped ? " على منتجات مختارة" : ""}
+          <a onClick={() => setPromo(null)}>إلغاء</a>
+        </div>
+        {none && <div className="promo-err">الكود ده على منتجات معينة، ومفيش منها في سلتك دلوقتي</div>}
+      </>
     );
+  }
   const apply = async () => {
     if (!code.trim()) return;
     setBusy(true);
@@ -64,7 +71,7 @@ function PromoBox() {
     const d = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
     if (!r?.ok) return setErr(d.error || "الكود مش صحيح");
-    setPromo({ code: d.code, percent: d.percent });
+    setPromo({ code: d.code, percent: d.percent, scope: d.scope });
     setCode("");
     toast(`كود الخصم اتطبق 🎉 ${d.percent}%`);
   };
@@ -191,7 +198,7 @@ export default function CartDrawer() {
                   <b>{l.title}</b>
                   <small>
                     {l.label} · {l.offer}
-                    {promo && isPromoKind(l.kind) && <span className="ok-promo"> · -{promo.percent}%</span>}
+                    {promo && isPromoKind(l.kind) && inScope(promo.scope, l.id, l.pk) && <span className="ok-promo"> · -{promo.percent}%</span>}
                   </small>
                   <br />
                   <span style={{ color: "var(--gold)", fontWeight: 900 }}>{fmt(l.price * l.qty)} ج</span>

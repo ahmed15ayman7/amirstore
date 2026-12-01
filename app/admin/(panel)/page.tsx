@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { staffPage } from "@/lib/admin-page";
 import { gaStats } from "@/lib/ga";
+import WavyChart from "@/components/admin/WavyChart";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,10 @@ export default async function Overview() {
   const sales = today._sum.total ?? 0, salesY = yest._sum.total ?? 0;
   const STATUS: Record<string, [string, string]> = { new: ["جديد", "p-new"], paid: ["اتدفع", "p-paid"], done: ["اتشحن", "p-done"], cancel: ["ملغي", "p-cancel"] };
   const gaOk = ga && !("error" in ga) ? ga : null;
+  const visits = gaOk?.week.map((d) => {
+    const dt = new Date(`${d.date.slice(0, 4)}-${d.date.slice(4, 6)}-${d.date.slice(6)}T12:00:00Z`);
+    return { label: DAYS[dt.getUTCDay()], sub: `${dt.getUTCDate()}/${dt.getUTCMonth() + 1} · ${fmt(d.views)} مشاهدة`, a: d.users };
+  });
   const srcTotal = gaOk ? Math.max(1, gaOk.sources.reduce((a, s) => a + s.n, 0)) : 1;
 
   return (
@@ -93,6 +98,18 @@ export default async function Overview() {
           </div>
         )}
       </div>
+
+      {admin.role === "owner" && (
+        <div className="card">
+          <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
+            <h2>الزوار آخر 7 أيام</h2>
+            <span className="muted">Google Analytics</span>
+          </div>
+          {visits ? <WavyChart data={visits} aName="زائر" /> : (
+            <p className="muted">الرسم هيظهر هنا بعد ما تربط Google Analytics. <Link href="/admin/settings">الإعدادات</Link></p>
+          )}
+        </div>
+      )}
 
       <div className="cols">
         <div className="card" style={{ flex: "2 1 420px", padding: 6 }}>

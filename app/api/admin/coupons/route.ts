@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
 import { logAction } from "@/lib/notify";
-import { endOfDay, pct, startOfDay } from "@/lib/coupon-input";
+import { endOfDay, idList, pct, startOfDay } from "@/lib/coupon-input";
 
 export async function POST(req: Request) {
   const a = await requireAdmin("owner");
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   if (!percent) return Response.json({ error: "النسبة لازم تكون من 1 لـ 90" }, { status: 400 });
   if (await prisma.coupon.findUnique({ where: { code } })) return Response.json({ error: "الكود ده موجود" }, { status: 409 });
   const maxUses = b.maxUses === "" || b.maxUses == null ? null : Math.max(1, Math.round(Number(b.maxUses)) || 1);
-  const c = await prisma.coupon.create({ data: { code, percent, startsAt: startOfDay(b.startsAt), endsAt: endOfDay(b.endsAt), maxUses, oncePerUser: b.oncePerUser !== false, active: true } });
+  const c = await prisma.coupon.create({ data: { code, percent, startsAt: startOfDay(b.startsAt), endsAt: endOfDay(b.endsAt), maxUses, oncePerUser: b.oncePerUser !== false, active: true, products: idList(b.products), platforms: idList(b.platforms) } });
   await logAction(a.name, `عمل كوبون ${code} بخصم ${percent}%`);
-  return Response.json({ ok: true, coupon: { code, percent, startsAt: b.startsAt || "", endsAt: b.endsAt || "", maxUses: c.maxUses, oncePerUser: c.oncePerUser, active: true, used: 0 } });
+  return Response.json({ ok: true, coupon: { code, percent, startsAt: b.startsAt || "", endsAt: b.endsAt || "", maxUses: c.maxUses, oncePerUser: c.oncePerUser, active: true, used: 0, products: JSON.parse(c.products), platforms: JSON.parse(c.platforms) } });
 }

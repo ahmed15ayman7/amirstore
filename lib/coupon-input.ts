@@ -5,3 +5,5 @@ export const pct = (v: unknown) => {
   const n = Math.round(Number(v));
   return n >= 1 && n <= 90 ? n : null;
 };
+/** product ids / platform keys from the picker, stored as a JSON array */
+export const idList = (v: unknown) => JSON.stringify(Array.isArray(v) ? [...new Set(v.map(String).filter((x) => /^[\w-]{1,80}$/.test(x)))].slice(0, 500) : []);

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
 import { logAction } from "@/lib/notify";
-import { endOfDay, pct, startOfDay } from "@/lib/coupon-input";
+import { endOfDay, idList, pct, startOfDay } from "@/lib/coupon-input";
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ code: string }> }) {
   const a = await requireAdmin("owner");
@@ -15,9 +15,12 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ code: string 
   if ("maxUses" in b) data.maxUses = b.maxUses == null || Number.isNaN(Number(b.maxUses)) ? null : Math.max(1, Math.round(Number(b.maxUses)));
   if ("oncePerUser" in b) data.oncePerUser = !!b.oncePerUser;
   if ("active" in b) data.active = !!b.active;
+  if ("products" in b) data.products = idList(b.products);
+  if ("platforms" in b) data.platforms = idList(b.platforms);
   await prisma.coupon.update({ where: { code }, data });
   if ("active" in b) await logAction(a.name, `${b.active ? "فعّل" : "وقف"} الكوبون ${code}`);
   else if ("percent" in b) await logAction(a.name, `غيّر نسبة الكوبون ${code} لـ ${data.percent}%`);
+  else if ("products" in b || "platforms" in b) await logAction(a.name, `غيّر المنتجات اللي عليها الكوبون ${code}`);
   return Response.json({ ok: true });
 }
 

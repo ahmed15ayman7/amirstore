@@ -52,6 +52,9 @@ model Coupon {
   maxUses    Int?
   oncePerUser Boolean  @default(true)
   active     Boolean   @default(true)
+  // empty = every product; otherwise only these product ids and/or every product of these platform keys (JSON arrays)
+  products   String    @default("[]")
+  platforms  String    @default("[]")
   createdAt  DateTime  @default(now())
 }
 

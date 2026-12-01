@@ -3,7 +3,11 @@ import crypto from "node:crypto";
 import { getSecrets } from "@/lib/settings";
 
 /* Google Analytics Data API with a service account (no extra packages): visitors today/yesterday + top sources (7 days) */
-export type GAStats = { today: number; yesterday: number; views: number; sources: { name: string; n: number }[] } | { error: string } | null;
+export type GADay = { date: string; users: number; views: number };
+export type GAStats = { today: number; yesterday: number; views: number; sources: { name: string; n: number }[]; week: GADay[] } | { error: string } | null;
+
+/** last 7 calendar days in Cairo time as YYYYMMDD (GA's date format), oldest first */
+const last7 = () => Array.from({ length: 7 }, (_, i) => new Date(Date.now() + 2 * 3600e3 - (6 - i) * 864e5).toISOString().slice(0, 10).replace(/-/g, ""));
 
 let cache: { at: number; v: GAStats } | null = null;
 
@@ -34,15 +38,16 @@ export async function gaStats(force = false): Promise<GAStats> {
         method: "POST", headers: { Authorization: `Bearer ${at}`, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000),
       }).then((r) => r.json());
     const [days, src] = await Promise.all([
-      run({ dateRanges: [{ startDate: "yesterday", endDate: "today" }], dimensions: [{ name: "date" }], metrics: [{ name: "activeUsers" }, { name: "screenPageViews" }] }),
+      run({ dateRanges: [{ startDate: "6daysAgo", endDate: "today" }], dimensions: [{ name: "date" }], metrics: [{ name: "activeUsers" }, { name: "screenPageViews" }] }),
       run({ dateRanges: [{ startDate: "7daysAgo", endDate: "today" }], dimensions: [{ name: "sessionSource" }], metrics: [{ name: "sessions" }], limit: 5, orderBys: [{ metric: { metricName: "sessions" }, desc: true }] }),
     ]);
     if (days.error) throw new Error(days.error.message);
     const rows = (days.rows ?? []) as { dimensionValues: { value: string }[]; metricValues: { value: string }[] }[];
-    rows.sort((a, b) => a.dimensionValues[0].value.localeCompare(b.dimensionValues[0].value));
-    const t = rows.at(-1), y = rows.length > 1 ? rows[0] : undefined;
+    const byDate = new Map(rows.map((r) => [r.dimensionValues[0].value, r.metricValues]));
+    const week = last7().map((date) => ({ date, users: Number(byDate.get(date)?.[0].value ?? 0), views: Number(byDate.get(date)?.[1].value ?? 0) }));
+    const t = week[6], y = week[5];
     const v: GAStats = {
-      today: Number(t?.metricValues[0].value ?? 0), views: Number(t?.metricValues[1].value ?? 0), yesterday: Number(y?.metricValues[0].value ?? 0),
+      today: t.users, views: t.views, yesterday: y.users, week,
       sources: ((src.rows ?? []) as typeof rows).map((r) => ({ name: r.dimensionValues[0].value === "(direct)" ? "مباشر" : r.dimensionValues[0].value, n: Number(r.metricValues[0].value) })),
     };
     cache = { at: Date.now(), v };
