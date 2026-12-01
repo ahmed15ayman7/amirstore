@@ -5,6 +5,7 @@ import { promoDiscount } from "@/lib/pricing";
 import { pointsEarned, pointsToUse } from "@/lib/points";
 import { getSite } from "@/lib/settings";
 import { notify } from "@/lib/notify";
+import { sendOrder } from "@/lib/telegram";
 
 const STATUS_AR: Record<string, string> = { new: "جديد", paid: "اتدفع", done: "اتشحن", cancel: "ملغي" };
 
@@ -67,7 +68,16 @@ export async function POST(req: Request) {
     }
     return { id: order.id, total, used, earned, points };
   });
-  const lines = items.map((i) => `• ${i.offer ?? ""} ${i.coins ? i.coins.toLocaleString("en-US") : ""} × ${i.qty}`.replace(/\s+/g, " ")).join("\n");
-  await notify("order", `طلب جديد #${result.id} من ${user.name} · ${result.total.toLocaleString("en-US")}ج\n${lines}`, "/admin/orders");
+  const lines = items.map((i) => `${i.offer ? i.offer + " · " : ""}${i.coins ? i.coins.toLocaleString("en-US") + " " : ""}${i.platform}${i.qty > 1 ? " ×" + i.qty : ""}`);
+  // dashboard bell, then Telegram with buttons that change the order status
+  await notify("order", `طلب جديد #${result.id} من ${user.name} · ${result.total.toLocaleString("en-US")}ج\n${lines.join("\n")}`, "/admin/orders", false);
+  await sendOrder(
+    {
+      id: result.id, status: "new", total: result.total, customer: user.name, phone: user.phone, lines,
+      pay: String(b.pay || "").replace("طريقة الدفع: ", ""), promo: discount ? String(b.promo).trim().toUpperCase() : null,
+      note: String(b.note || "").trim() || null, pointsUsed: result.used,
+    },
+    new URL(req.url).origin,
+  ).catch(() => {});
   return Response.json({ ok: true, ...result });
 }

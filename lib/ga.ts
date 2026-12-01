@@ -23,8 +23,8 @@ async function token(email: string, key: string) {
   return d.access_token as string;
 }
 
-export async function gaStats(): Promise<GAStats> {
-  if (cache && Date.now() - cache.at < 5 * 60 * 1000) return cache.v;
+export async function gaStats(force = false): Promise<GAStats> {
+  if (!force && cache && Date.now() - cache.at < 5 * 60 * 1000) return cache.v;
   const { gaProperty, gaClientEmail, gaPrivateKey } = await getSecrets();
   if (!gaProperty || !gaClientEmail || !gaPrivateKey) return null;
   try {

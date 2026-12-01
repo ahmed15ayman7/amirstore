@@ -3,7 +3,10 @@ import { prisma } from "@/lib/db";
 import { DEFAULT_SITE, mergeSite, type Site } from "@/lib/site";
 
 /* public site settings live in Setting("site") as JSON; secrets (Telegram, GA) in Setting("secrets") and never reach the browser */
-export type Secrets = { tgToken?: string; tgChat?: string; gaProperty?: string; gaClientEmail?: string; gaPrivateKey?: string };
+export type Secrets = {
+  tgToken?: string; tgChat?: string; tgBot?: string; tgSecret?: string; tgLink?: string; // Telegram bot, linked chat, webhook secret, one-time link code
+  gaProperty?: string; gaClientEmail?: string; gaPrivateKey?: string;
+};
 
 async function readJson(key: string) {
   const row = await prisma.setting.findUnique({ where: { key } }).catch(() => null);
@@ -30,6 +33,7 @@ export async function getSecrets(): Promise<Secrets> {
   return {
     tgToken: s.tgToken || process.env.TELEGRAM_BOT_TOKEN || "",
     tgChat: s.tgChat || process.env.TELEGRAM_CHAT_ID || "",
+    tgBot: s.tgBot || "", tgSecret: s.tgSecret || "", tgLink: s.tgLink || "",
     gaProperty: s.gaProperty || process.env.GA_PROPERTY_ID || "",
     gaClientEmail: s.gaClientEmail || process.env.GA_CLIENT_EMAIL || "",
     gaPrivateKey: s.gaPrivateKey || process.env.GA_PRIVATE_KEY || "",
