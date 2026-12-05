@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { fmt, useStore } from "./store";
-import { inScope, isPromoKind, isScoped, itemTitle, promoDiscount } from "@/lib/pricing";
+import { dealText, inScope, isPromoKind, isScoped, itemTitle, promoDiscount } from "@/lib/pricing";
 import { pointsEarned, pointsToUse } from "@/lib/points";
 
 const newOrderId = () => "AS-" + Date.now().toString(36).slice(-5).toUpperCase();
@@ -21,7 +21,7 @@ function useCartLines() {
         return { id, pk: it.pk, coins: it.c, qty: cart[id], price: it.p, platform: it.label.replace(/^[^ ]+ /, ""), offer, kind: it.kind, title, label: it.label };
       });
     const subtotal = lines.reduce((a, i) => a + i.price * i.qty, 0);
-    const discount = promoDiscount(lines, promo?.percent ?? 0, promo?.scope);
+    const discount = promoDiscount(lines, promo?.percent ?? 0, promo?.scope, promo?.amount ?? 0);
     const count = lines.reduce((a, i) => a + i.qty, 0);
     const payable = subtotal - discount;
     const used = user && usePoints ? pointsToUse(user.points, payable, rules) : 0;
@@ -49,14 +49,14 @@ function PromoBox() {
       .catch(() => {});
   }, [user?.phone]); // eslint-disable-line react-hooks/exhaustive-deps
   const { lines, discount } = useCartLines();
-  if (!data.promoPercent && !promo) return null;
+  if (!data.promoPercent && !data.promoAmount && !promo) return null;
   if (promo) {
     const scoped = isScoped(promo.scope);
     const none = scoped && lines.length > 0 && discount === 0;
     return (
       <>
         <div className="promo on">
-          🎟️ <b dir="ltr">{promo.code}</b> متطبق · خصم {promo.percent}%{scoped ? " على منتجات مختارة" : ""}
+          🎟️ <b dir="ltr">{promo.code}</b> متطبق · خصم {dealText(promo)}{scoped ? " على منتجات مختارة" : ""}
           <a onClick={() => setPromo(null)}>إلغاء</a>
         </div>
         {none && <div className="promo-err">الكود ده على منتجات معينة، ومفيش منها في سلتك دلوقتي</div>}
@@ -71,9 +71,9 @@ function PromoBox() {
     const d = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
     if (!r?.ok) return setErr(d.error || "الكود مش صحيح");
-    setPromo({ code: d.code, percent: d.percent, scope: d.scope });
+    setPromo({ code: d.code, percent: d.percent ?? 0, amount: d.amount ?? 0, scope: d.scope });
     setCode("");
-    toast(`كود الخصم اتطبق 🎉 ${d.percent}%`);
+    toast(`كود الخصم اتطبق 🎉 ${dealText({ percent: d.percent ?? 0, amount: d.amount ?? 0 })}`);
   };
   return (
     <>
@@ -135,7 +135,7 @@ export default function CartDrawer() {
       `طلب جديد من موقع Amir Store 🟡\nرقم الطلب: #${orderId}\n\nالعميل: ${user.name}\nالموبايل: ${user.phone}\n\n` +
       lines.map((i) => `• ${i.title} (${i.platform} - ${i.offer}) × ${i.qty} = ${fmt(i.price * i.qty)}ج`).join("\n") +
       (discount || used ? `\n\nالمجموع: ${fmt(subtotal)}ج` : "") +
-      (discount ? `\nكود الخصم ${promo!.code} (-${promo!.percent}%): -${fmt(discount)}ج` : "") +
+      (discount ? `\nكود الخصم ${promo!.code} (-${dealText(promo!)}): -${fmt(discount)}ج` : "") +
       (used ? `\nخصم النقاط (${fmt(used)} نقطة): -${fmt(used * POINT_VALUE)}ج` : "") +
       `\n\nالإجمالي: ${fmt(total)} جنيه${earned ? `\nنقاط هيكسبها بعد التأكيد: +${fmt(earned)}` : ""}\n${pay}${note.trim() ? "\nملاحظات: " + note.trim() : ""}`;
     href = `https://wa.me/${data.site.contact.wa}?text=${encodeURIComponent(msg)}`;
@@ -198,7 +198,7 @@ export default function CartDrawer() {
                   <b>{l.title}</b>
                   <small>
                     {l.label} · {l.offer}
-                    {promo && isPromoKind(l.kind) && inScope(promo.scope, l.id, l.pk) && <span className="ok-promo"> · -{promo.percent}%</span>}
+                    {promo && isPromoKind(l.kind) && inScope(promo.scope, l.id, l.pk) && <span className="ok-promo"> · {promo.amount ? "عليه الخصم" : `-${promo.percent}%`}</span>}
                   </small>
                   <br />
                   <span style={{ color: "var(--gold)", fontWeight: 900 }}>{fmt(l.price * l.qty)} ج</span>

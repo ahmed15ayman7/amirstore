@@ -183,3 +183,9 @@ textarea.in{resize:vertical;min-height:80px}
 .dlg-actions .btn{flex:1;justify-content:center;padding:11px}
 .btn.red.solid{background:#dc2626;border-color:#dc2626;color:#fff}
 .btn.red.solid:hover{background:#ef4444}
+
+/* coupon value: number + %/ج switch */
+.deal{display:flex;align-items:center;gap:6px}
+.deal input{width:72px}
+.seg.mini{flex:none;padding:2px;border-radius:9px}
+.seg.mini button{min-height:28px;padding:4px 9px;border-radius:7px;font-size:13px}

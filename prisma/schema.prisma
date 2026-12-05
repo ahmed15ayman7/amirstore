@@ -46,7 +46,8 @@ model PointsLog {
 
 model Coupon {
   code       String    @id // stored upper case
-  percent    Int
+  percent    Int       // % off (0 when the coupon is a fixed amount)
+  amount     Int       @default(0) // > 0 = fixed EGP off instead of a percent
   startsAt   DateTime?
   endsAt     DateTime?
   maxUses    Int?

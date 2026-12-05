@@ -42,6 +42,7 @@ export async function getStoreData(): Promise<StoreData> {
     services: services.map((s) => ({ e: s.emoji, t: s.title, d: s.desc, tab: s.tab })),
     faq: faqs.map((f) => [f.question, f.answer] as [string, string]),
     promoPercent: promo.percent,
+    promoAmount: promo.amount,
     promoEndsAt: promo.endsAt,
     promoScoped: promo.scoped,
     // countdown above the offers: set from the dashboard (or OFFER_ENDS_AT env)

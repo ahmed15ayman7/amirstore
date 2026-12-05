@@ -38,8 +38,9 @@ export async function POST(req: Request) {
     platform: p.platform.label.replace(/^[^ ]+ /, ""), offer: p.name ? `${p.name} (${p.sub ?? ""})` : p.sub ?? null,
   }));
   const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);
-  const { percent, scope } = await checkPromo(b.promo, user.id);
-  const discount = promoDiscount(products.map((p) => ({ price: p.price ?? 0, qty: cart[p.id], kind: p.kind, id: p.id, pk: p.platformKey })), percent, scope);
+  // one coupon per order: b.promo is a single code (checkPromo refuses anything else)
+  const { percent, amount, scope } = await checkPromo(b.promo, user.id);
+  const discount = promoDiscount(products.map((p) => ({ price: p.price ?? 0, qty: cart[p.id], kind: p.kind, id: p.id, pk: p.platformKey })), percent, scope, amount);
   const payable = subtotal - discount;
   const existing = await prisma.order.findUnique({ where: { id } });
   if (existing) {

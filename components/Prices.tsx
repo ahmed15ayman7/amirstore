@@ -267,9 +267,9 @@ export function Prices() {
               </div>
             )}
             {kind === "offer" && kinds.length > 1 && data.offerEndsAt && <Countdown to={data.offerEndsAt} />}
-            {data.promoPercent > 0 && (
+            {(data.promoPercent > 0 || data.promoAmount > 0) && (
               <div className="promo-hint">
-                🎟️ معاك كود خصم؟ اكتبه في السلة وخد <b>{data.promoPercent}%</b> خصم {data.promoScoped ? "على منتجات مختارة" : "على كل الطلب، حتى العروض"}
+                🎟️ معاك كود خصم؟ اكتبه في السلة وخد <b>{data.promoPercent ? `${data.promoPercent}%` : `${fmt(data.promoAmount)} ج`}</b> خصم {data.promoScoped ? "على منتجات مختارة" : "على كل الطلب، حتى العروض"}
                 {data.promoEndsAt && <> · ساري لحد <b>{new Date(data.promoEndsAt).toLocaleDateString("ar-EG", { day: "numeric", month: "long", timeZone: "Africa/Cairo" })}</b></>}
               </div>
             )}

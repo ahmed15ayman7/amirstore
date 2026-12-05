@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Platform, Product, StoreData, User } from "@/lib/types";
 import type { PromoScope } from "@/lib/pricing";
 
+export type Promo = { code: string; percent: number; amount?: number; scope?: PromoScope };
+
 export { WA_NUMBER as WA } from "@/lib/contact";
 export const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -29,8 +31,8 @@ type Ctx = {
   toastState: { text: string; on: boolean };
   badgePop: number;
   addMany: (lines: { id: string; qty: number }[], x: number, y: number) => void;
-  promo: { code: string; percent: number; scope?: PromoScope } | null;
-  setPromo: (p: { code: string; percent: number; scope?: PromoScope } | null) => void;
+  promo: Promo | null;
+  setPromo: (p: Promo | null) => void;
   usePoints: boolean;
   setUsePoints: (v: boolean) => void;
 };
@@ -79,7 +81,7 @@ export function StoreProvider({ data, initialUser, children }: { data: StoreData
   const [tab, setTab] = useState(data.platforms[0]?.key ?? "android");
   const [toastState, setToast] = useState({ text: "اتضاف للسلة", on: false });
   const [badgePop, setBadgePop] = useState(0);
-  const [promo, setPromo] = useState<{ code: string; percent: number; scope?: PromoScope } | null>(null);
+  const [promo, setPromo] = useState<Promo | null>(null);
   const [usePoints, setUsePoints] = useState(false);
   const pendingCheckout = useRef(false);
   const tt = useRef<ReturnType<typeof setTimeout>>(undefined);
